@@ -5,6 +5,7 @@ import { SupBoard } from './supBoard.js';
 import { XRSupRig } from './xrRig.js';
 import { BoardHud } from './boardHud.js';
 import { CoastalAudio } from './coastalAudio.js';
+import { FishJumper } from './fishJump.js';
 import { initQuiverSelector } from './quiverUi.js';
 import { inkSharedUniforms } from './inkMaterial.js';
 import { initAnalytics, trackEvent } from './analytics.js';
@@ -25,15 +26,17 @@ renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
 document.body.appendChild(renderer.domElement);
 
-// Shared persistent player entities (board, HUD, XR rig, audio)
+// Shared persistent player entities (board, HUD, XR rig, audio, lineup fish jumper)
 const supBoard = new SupBoard(null, null, settings);
 const boardHud = new BoardHud(supBoard, settings);
 const xrRig = new XRSupRig(renderer, camera, supBoard, boardHud, settings);
 const coastalAudio = new CoastalAudio(settings.getBreakSpec().trackUrl);
+const fishJumper = new FishJumper(settings);
 
 scene.add(supBoard.group);
 scene.add(boardHud.group);
 scene.add(xrRig.originGroup);
+scene.add(fishJumper.group);
 
 // Active lazy-loaded break world references
 let waveField = null;
@@ -76,6 +79,7 @@ async function loadBreakWorld(breakId) {
   applyVinylSleeveTheme(brk);
   syncUrlBreakParam(brk.id);
   coastalAudio.setTrack(brk.trackUrl);
+  coastalAudio.setNightMode(brk.id === 'night-glass');
 
   const mod = await brk.load();
   if (token !== breakLoadToken) return; // superseded by a newer click
@@ -554,6 +558,7 @@ renderer.setAnimationLoop((nowMs) => {
     inkSharedUniforms.u_base_height.value = waveField.baseWaveHeight * waveField.heightScale;
     coastalEnv.update(waveField.simTime, supBoard.position);
     oceanMesh.update(frameDt, supBoard.position);
+    fishJumper.update(frameDt, waveField, supBoard, coastalAudio);
     boardHud.update(frameDt);
     coastalAudio.update(frameDt, supBoard.velocity.length(), supBoard.isRidingWave);
   }

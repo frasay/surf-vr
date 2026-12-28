@@ -17,9 +17,15 @@ export class CoastalAudio {
     this._songEnabled = true;
     this._phase = 0.0;
     this._trackUrl = initialTrackUrl;
+    this._gullCooldown = 16.0 + Math.random() * 14.0;
+    this._isNightMode = false;
 
     this._songEl = null;
     this._setupSongElement(initialTrackUrl);
+  }
+
+  setNightMode(isNight) {
+    this._isNightMode = Boolean(isNight);
   }
 
   _setupSongElement(url) {
@@ -172,6 +178,85 @@ export class CoastalAudio {
     this._splashGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
   }
 
+  triggerFishSplash(intensity = 0.35) {
+    if (!this._ctx || !this._splashGain || !this._enabled) return;
+    const now = this._ctx.currentTime;
+    this._splashGain.gain.cancelScheduledValues(now);
+    this._splashGain.gain.setValueAtTime(Math.min(0.14, intensity * 0.16), now);
+    this._splashGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+  }
+
+  _playDistantGullCall() {
+    if (!this._ctx || !this._masterGain || !this._enabled) return;
+    const now = this._ctx.currentTime;
+
+    // Gentle random left/right stereo pan so the gull sounds miles across the bay
+    const pan = (Math.random() < 0.5 ? -1 : 1) * (0.30 + Math.random() * 0.45);
+    const dest = this._ctx.createStereoPanner
+      ? (() => {
+          const p = this._ctx.createStereoPanner();
+          p.pan.value = pan;
+          p.connect(this._masterGain);
+          return p;
+        })()
+      : this._masterGain;
+
+    // Air-distance low-pass warmth so it stays soft & seafaring (never harsh/squawky in Quest)
+    const lp = this._ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 1850;
+    lp.Q.value = 0.8;
+    lp.connect(dest);
+
+    const emitNote = (startOffset, baseFreq, peakFreq, endFreq, dur, amp) => {
+      const t0 = now + startOffset;
+      const osc = this._ctx.createOscillator();
+      const vib = this._ctx.createOscillator();
+      const vibGain = this._ctx.createGain();
+      const bp = this._ctx.createBiquadFilter();
+      const g = this._ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(baseFreq, t0);
+      osc.frequency.exponentialRampToValueAtTime(peakFreq, t0 + dur * 0.34);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+
+      // Subtle natural vocal vibrato
+      vib.type = 'sine';
+      vib.frequency.value = 24 + Math.random() * 8;
+      vibGain.gain.value = 18;
+      vib.connect(vibGain);
+      vibGain.connect(osc.frequency);
+
+      bp.type = 'bandpass';
+      bp.frequency.value = (peakFreq + endFreq) * 0.52;
+      bp.Q.value = 2.4;
+
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(amp, t0 + dur * 0.22);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      osc.connect(bp);
+      bp.connect(g);
+      g.connect(lp);
+
+      osc.start(t0);
+      vib.start(t0);
+      osc.stop(t0 + dur + 0.03);
+      vib.stop(t0 + dur + 0.03);
+    };
+
+    const nightScale = this._isNightMode ? 0.55 : 1.0;
+    const pitchJitter = 0.90 + Math.random() * 0.20;
+    const baseAmp = (0.030 + Math.random() * 0.018) * nightScale;
+    emitNote(0.0, 1180 * pitchJitter, 1620 * pitchJitter, 1020 * pitchJitter, 0.44, baseAmp);
+
+    // 45% chance of a softer distant second call ~0.58s later
+    if (Math.random() < 0.45) {
+      emitNote(0.58, 1120 * pitchJitter, 1460 * pitchJitter, 960 * pitchJitter, 0.36, baseAmp * 0.62);
+    }
+  }
+
   update(delta, speedMps, isRiding) {
     if (!this._ctx || !this._surfGain || !this._surfFilter) return;
     this._phase += delta * 0.42;
@@ -179,5 +264,14 @@ export class CoastalAudio {
     const freq = 290 + speedMps * 62 + (isRiding ? 180 : 0);
     this._surfGain.gain.setTargetAtTime(surfAmp, this._ctx.currentTime, 0.08);
     this._surfFilter.frequency.setTargetAtTime(freq, this._ctx.currentTime, 0.08);
+
+    // Occasional distant seafaring gull calls (subtle: every 42–78s, sparser at night)
+    if (this._started && this._enabled) {
+      this._gullCooldown -= delta;
+      if (this._gullCooldown <= 0.0) {
+        this._playDistantGullCall();
+        this._gullCooldown = (this._isNightMode ? 65.0 : 42.0) + Math.random() * 36.0;
+      }
+    }
   }
 }
