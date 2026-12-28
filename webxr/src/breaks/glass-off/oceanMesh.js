@@ -70,28 +70,37 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float shoulder_env = smoothstep(-125.0, -18.0, p);
 
     float line_amp = mix(0.52, 1.0, shoulder_env);
-    line_amp += 0.18 * pocket;
+    line_amp += 0.23 * pocket;
     line_amp = mix(line_amp, 0.80, crest_spill * 0.64);
     float wave_amp = u_base_height * mix(0.50, 1.0, shoal) * line_amp * life_env;
 
-    float w_front = (mix(9.2, 6.2, shoal) * size_stretch) / steep;
-    w_front = mix(w_front, (5.6 * size_stretch) / steep, pocket * 0.54);
+    float w_front = (mix(9.0, 5.6, shoal) * size_stretch) / steep;
+    w_front = mix(w_front, (4.8 * size_stretch) / steep, pocket * 0.64);
     float w_back = 14.2 * size_stretch;
-    float width = mix(w_back, w_front, smoothstep(-3.2, 3.2, u));
+    float width = mix(w_back, w_front, smoothstep(-3.0, 3.0, u));
 
-    float crest_bell = exp(-pow(u / width, 2.0));
-    float trough_depth = 0.22 * clamp(steep, 1.0, 1.45);
-    float trough = -trough_depth * shoal * exp(-pow((u - 1.44 * w_front) / (0.92 * w_front), 2.0));
-    float peak_lift = (0.11 * steep) * pocket * exp(-pow((u - 0.24 * size_stretch) / (2.1 * size_stretch / steep), 2.0));
+    float uw = u / width;
+    float crest_bell = exp(-(uw * uw));
+    float trough_depth = (0.28 + 0.10 * pocket) * clamp(steep, 1.0, 1.35);
+    float ut = (u - 1.36 * w_front) / (0.86 * w_front);
+    float trough = -trough_depth * shoal * exp(-(ut * ut));
+    float upk = (u - 0.18 * size_stretch) / (1.85 * size_stretch / steep);
+    float peak_lift = (0.18 * steep) * pocket * exp(-(upk * upk));
 
     h += wave_amp * (crest_bell + trough + peak_lift);
-    // Clean concave lip pitch capped safely for VR headroom
-    dz_total += crest_bell * shoal * life_env * 0.46 * clamp(wave_amp / 2.6, 0.5, 1.65);
+    // Unified 3D Moving Reef Scoop horizontal displacement (head-safe clamp for <=4.0m waves)
+    float scoop_amp = shoal * life_env * clamp(wave_amp / 2.6, 0.45, 1.36) * (0.28 + 0.72 * pocket);
+    float ul = (u - 0.08 * size_stretch) / (1.55 * size_stretch / steep);
+    float uf = (u - 0.60 * w_front) / (0.48 * w_front);
+    float ud = (u - 1.30 * w_front) / (0.72 * w_front);
+    dz_total += (exp(-(ul * ul)) * 2.08 - exp(-(uf * uf)) * 0.76 - exp(-(ud * ud)) * 0.34) * scoop_amp;
 
-    float foam_width = (1.35 * size_stretch) / sqrt(steep);
-    float top_band = exp(-pow((u - 0.38 * size_stretch / steep) / foam_width, 2.0));
+    float foam_width = (1.32 * size_stretch) / sqrt(steep);
+    float ub = (u - 0.32 * size_stretch / steep) / foam_width;
+    float top_band = exp(-(ub * ub));
     float spill_foam = smoothstep(-5.0, 2.0, p) * (1.0 - smoothstep(13.0, 36.0, p)) * top_band * shoal * 0.86;
-    float trail_lace = crest_spill * exp(-pow((u - 1.05 * size_stretch / steep) / (foam_width * 1.25), 2.0)) * 0.42;
+    float ulace = (u - 1.05 * size_stretch / steep) / (foam_width * 1.24);
+    float trail_lace = crest_spill * exp(-(ulace * ulace)) * 0.42;
     foam = max(foam, max(spill_foam, trail_lace) * life_env);
 
     float on_front_face = smoothstep(-1.0, 1.8, u) * (1.0 - smoothstep(w_front * 1.12, w_front * 1.88, u));

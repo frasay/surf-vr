@@ -164,28 +164,28 @@ export class WaveField {
       const shoulderEnv = smoothstep(-125.0, -18.0, p);
 
       let lineAmp = lerp(0.52, 1.0, shoulderEnv);
-      lineAmp += 0.18 * pocket;
+      lineAmp += 0.23 * pocket;
       lineAmp = lerp(lineAmp, 0.80, crestSpill * 0.64);
       const waveAmp = effHeight * lerp(0.50, 1.0, shoal) * lineAmp * lifeEnv;
 
-      // Snappier front face for responsive rail-to-rail carving & curving sunset arcs
-      let wFront = (lerp(9.2, 6.2, shoal) * sizeStretch) / steep;
-      wFront = lerp(wFront, (5.6 * sizeStretch) / steep, pocket * 0.54);
+      // Snappier hollowed reef-scoop face wrapping along the curving horseshoe
+      let wFront = (lerp(9.0, 5.6, shoal) * sizeStretch) / steep;
+      wFront = lerp(wFront, (4.8 * sizeStretch) / steep, pocket * 0.64);
       const wBack = 14.2 * sizeStretch;
-      const width = lerp(wBack, wFront, smoothstep(-3.2, 3.2, u));
+      const width = lerp(wBack, wFront, smoothstep(-3.0, 3.0, u));
 
       const crestBell = Math.exp(-Math.pow(u / width, 2.0));
-      const troughDepth = 0.22 * clamp(steep, 1.0, 1.45);
-      const trough = -troughDepth * shoal * Math.exp(-Math.pow((u - 1.44 * wFront) / (0.92 * wFront), 2.0));
-      const peakLift = (0.11 * steep) * pocket * Math.exp(-Math.pow((u - 0.24 * sizeStretch) / (2.1 * sizeStretch / steep), 2.0));
+      const troughDepth = (0.28 + 0.10 * pocket) * clamp(steep, 1.0, 1.35);
+      const trough = -troughDepth * shoal * Math.exp(-Math.pow((u - 1.36 * wFront) / (0.86 * wFront), 2.0));
+      const peakLift = (0.18 * steep) * pocket * Math.exp(-Math.pow((u - 0.18 * sizeStretch) / (1.85 * sizeStretch / steep), 2.0));
 
       h += waveAmp * (crestBell + trough + peakLift);
 
       // Crisp feathered offshore lip foam strictly along the upper crest
-      const foamWidth = (1.35 * sizeStretch) / Math.sqrt(steep);
-      const topBand = Math.exp(-Math.pow((u - 0.38 * sizeStretch / steep) / foamWidth, 2.0));
+      const foamWidth = (1.32 * sizeStretch) / Math.sqrt(steep);
+      const topBand = Math.exp(-Math.pow((u - 0.32 * sizeStretch / steep) / foamWidth, 2.0));
       const spillFoam = smoothstep(-5.0, 2.0, p) * (1.0 - smoothstep(13.0, 36.0, p)) * topBand * shoal * 0.86;
-      const trailLace = crestSpill * Math.exp(-Math.pow((u - 1.05 * sizeStretch / steep) / (foamWidth * 1.25), 2.0)) * 0.42;
+      const trailLace = crestSpill * Math.exp(-Math.pow((u - 1.05 * sizeStretch / steep) / (foamWidth * 1.24), 2.0)) * 0.42;
       foam = Math.max(foam, Math.max(spillFoam, trailLace) * lifeEnv);
 
       const onFrontFace = smoothstep(-1.0, 1.8, u) * (1.0 - smoothstep(wFront * 1.12, wFront * 1.88, u));
