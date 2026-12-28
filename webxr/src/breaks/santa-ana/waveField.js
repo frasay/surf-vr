@@ -21,11 +21,12 @@ function posMod(a, m) {
 }
 
 /**
- * Santa Ana — Rincon Point Three-Section Right-Hander Simulation (zFadeOut = 238m):
- * - Indicator -> Rivermouth -> The Cove tapering cobblestone point break groomed by warm
- *   offshore Santa Ana desert winds.
- * - Living 3-swell offshore Pacific corduroy + subtle three-section speed cadence mirrored
- *   bit-for-bit in GLSL.
+ * Santa Ana — Rincon Point Three-Section Moving Reef Scoop (1.8m–4.0m, zFadeOut = 238m):
+ * - Indicator -> Rivermouth -> The Cove tapering cobblestone point break with a hollow
+ *   "ice-cream scoop" semi-barrel pocket (deep trough draw + concave mid-face + pitching lip).
+ * - Tuned strictly for waves up to 4.0m so the pitching lip stays cleanly overhead without
+ *   ever clipping the rider's head.
+ * - Mirrored bit-for-bit in oceanMesh.js GLSL vertex shader for exact CPU/GPU parity.
  */
 export class WaveField {
   constructor(settings) {
@@ -35,13 +36,12 @@ export class WaveField {
     this.setPeriod = 64.0;
     this.waveSpacing = 13.2;
     this.zSpawn = -88.0;
-    this.zFadeOut = 238.0; // Full three-section Rincon point run!
+    this.zFadeOut = 238.0;
 
     this.reefOriginX = 24.0;
     this.reefOriginZ = -14.0;
     this.reefSlope = 0.65;
 
-    // Groomed offshore Santa Ana 3-swell Pacific corduroy
     this.swellAmp1 = 0.22;
     this.swellAmp2 = 0.13;
     this.swellAmp3 = 0.07;
@@ -63,7 +63,10 @@ export class WaveField {
   }
 
   get steepness() {
-    return this.settings && this.settings.getWaveSteepness ? this.settings.getWaveSteepness() : 1.12;
+    if (!this.settings) return 1.12;
+    if (this.settings.getWaveSteepnessScale) return this.settings.getWaveSteepnessScale();
+    if (this.settings.getWaveSteepness) return this.settings.getWaveSteepness();
+    return 1.12;
   }
 
   bindUniforms(uniforms) {
@@ -97,12 +100,6 @@ export class WaveField {
     }
   }
 
-  /**
-   * True 3-Section Stepped Rincon Point Bathymetry (mirrored bit-for-bit in oceanMesh.js):
-   * - Indicator (dz < 60m): crisp, fast outer cobblestone point
-   * - Rivermouth (dz ~ 96m): deeper, wider mid-bay bowl where the wave softens for cutbacks & pumping
-   * - The Cove (dz > 130m): shallow wedging inside cobblestone wall that jacks back up for a fast finish
-   */
   _rinconSectionState(z) {
     const dz = z - this.reefOriginZ;
     const rivermouthBowl = Math.exp(-Math.pow((dz - 96.0) / 34.0, 2.0));
@@ -111,28 +108,24 @@ export class WaveField {
     return { dz, rivermouthBowl, coveWedge, bxPeel };
   }
 
-  /**
-   * Rincon 3-section cobblestone & giant-kelp point shelf depth (meters) — mirrored in oceanMesh.js.
-   */
   sampleReefDepth(worldX, worldZ) {
     const bx = worldX * this.breakDirection;
     const { dz, rivermouthBowl, coveWedge, bxPeel } = this._rinconSectionState(worldZ);
     const across = bx - bxPeel;
     const shelfMask = smoothstep(-28.0, 11.0, across) * smoothstep(-30.0, 18.0, dz);
     const baseDepth = lerp(13.5, 1.35, shelfMask);
-    // Deeper cobblestone bowl at Rivermouth, shallower inside ledge at The Cove
     return clamp(baseDepth + rivermouthBowl * 2.4 * shelfMask - coveWedge * 0.25 * shelfMask, 1.10, 14.0);
   }
 
   /**
-   * Returns { height, foam, faceEnergy } matching evaluate_ocean_3d() in GLSL bit-for-bit.
+   * Returns { height, foam, faceEnergy, scoop } matching evaluate_ocean_3d() in GLSL bit-for-bit.
    */
   evaluateRaw(worldX, worldZ, t = this.simTime) {
     const bdir = this.breakDirection;
     const bx = worldX * bdir;
     const effHeight = this.baseWaveHeight * this.heightScale;
     const steep = this.steepness;
-    const sizeStretch = clamp(effHeight / 2.6, 0.78, 1.75);
+    const sizeStretch = clamp(effHeight / 2.6, 0.78, 1.55);
 
     const ph1 = worldZ * 0.090 + bx * 0.022 - t * 0.80;
     const ph2 = worldZ * 0.162 - bx * 0.078 - t * 1.18;
@@ -144,6 +137,7 @@ export class WaveField {
 
     let foam = 0.0;
     let faceEnergy = 0.0;
+    let scoop = 0.0;
 
     for (let i = 0; i < NUM_SET_WAVES; i++) {
       const age = posMod(t - i * this.waveSpacing, this.setPeriod);
@@ -170,41 +164,42 @@ export class WaveField {
       const pocket = Math.exp(-Math.pow((p + 4.4) / (14.6 * sizeStretch), 2.0)) * shoal;
       const shoulderEnv = smoothstep(-134.0, -16.0, p);
 
-      // True 3-section Rincon energy profile: Indicator -> softer Rivermouth bowl -> wedging Cove finish
       const sectionMorph = 1.0 - 0.13 * rivermouthBowl + 0.15 * coveWedge;
       const sectionPulse = (1.0 + 0.08 * Math.sin(bx * 0.092 - t * 0.58 + i * 2.1) * shoal) * sectionMorph;
       let lineAmp = lerp(0.54, 1.0, shoulderEnv) * sectionPulse;
-      lineAmp += 0.19 * pocket;
+      lineAmp += 0.24 * pocket;
       lineAmp = lerp(lineAmp, 0.80, crestSpill * 0.62);
       const waveAmp = effHeight * lerp(0.50, 1.0, shoal) * lineAmp * lifeEnv;
 
-      // Rivermouth opens wider for cutbacks; The Cove steepens & wedges tightly!
-      const sectionWidthScale = 1.0 + 0.22 * rivermouthBowl - 0.12 * coveWedge;
-      let wFront = (lerp(9.6, 6.3, shoal) * sizeStretch * sectionWidthScale) / steep;
-      wFront = lerp(wFront, (5.7 * sizeStretch * sectionWidthScale) / steep, pocket * 0.54);
-      const wBack = 14.8 * sizeStretch;
-      const width = lerp(wBack, wFront, smoothstep(-3.2, 3.2, u));
+      const sectionWidthScale = 1.0 + 0.18 * rivermouthBowl - 0.14 * coveWedge;
+      let wFront = (lerp(9.2, 5.6, shoal) * sizeStretch * sectionWidthScale) / steep;
+      wFront = lerp(wFront, (4.8 * sizeStretch * sectionWidthScale) / steep, pocket * 0.65);
+      const wBack = 14.5 * sizeStretch;
+      const width = lerp(wBack, wFront, smoothstep(-3.0, 3.0, u));
 
       const crestBell = Math.exp(-Math.pow(u / width, 2.0));
-      const troughDepth = 0.22 * clamp(steep, 0.96, 1.38) * (1.0 - 0.15 * rivermouthBowl + 0.12 * coveWedge);
-      const trough = -troughDepth * shoal * Math.exp(-Math.pow((u - 1.46 * wFront) / (0.94 * wFront), 2.0));
-      const peakLift = (0.12 * steep) * pocket * Math.exp(-Math.pow((u - 0.24 * sizeStretch) / (2.1 * sizeStretch / steep), 2.0));
+      const troughDepth = (0.28 + 0.10 * pocket) * clamp(steep, 0.96, 1.32) * (1.0 - 0.12 * rivermouthBowl + 0.14 * coveWedge);
+      const trough = -troughDepth * shoal * Math.exp(-Math.pow((u - 1.36 * wFront) / (0.86 * wFront), 2.0));
+      const peakLift = (0.18 * steep) * pocket * Math.exp(-Math.pow((u - 0.18 * sizeStretch) / (1.85 * sizeStretch / steep), 2.0));
       const faceRib = Math.sin(bx * 0.22 - u * 0.34 + t * 1.30) * 0.045 * crestBell * shoal;
 
       h += waveAmp * (crestBell + trough + peakLift) + faceRib;
 
-      const foamWidth = (1.38 * sizeStretch) / Math.sqrt(steep);
-      const topBand = Math.exp(-Math.pow((u - 0.38 * sizeStretch / steep) / foamWidth, 2.0));
+      const foamWidth = (1.32 * sizeStretch) / Math.sqrt(steep);
+      const topBand = Math.exp(-Math.pow((u - 0.32 * sizeStretch / steep) / foamWidth, 2.0));
       const spillFoam = smoothstep(-5.0, 2.0, p) * (1.0 - smoothstep(14.0, 36.0, p)) * topBand * shoal * 0.86;
-      const trailLace = crestSpill * Math.exp(-Math.pow((u - 1.08 * sizeStretch / steep) / (foamWidth * 1.26), 2.0)) * 0.44;
+      const trailLace = crestSpill * Math.exp(-Math.pow((u - 1.05 * sizeStretch / steep) / (foamWidth * 1.24), 2.0)) * 0.44;
       foam = Math.max(foam, Math.max(spillFoam, trailLace) * lifeEnv);
 
-      const onFrontFace = smoothstep(-1.1, 1.7, u) * (1.0 - smoothstep(wFront * 1.12, wFront * 1.90, u));
+      const onFrontFace = smoothstep(-1.0, 1.6, u) * (1.0 - smoothstep(wFront * 1.12, wFront * 1.90, u));
       const cleanFace = (1.0 - crestSpill * 0.14) * onFrontFace * shoal * lifeEnv * lineAmp;
       faceEnergy = Math.max(faceEnergy, cleanFace);
+
+      const localScoop = pocket * lifeEnv * smoothstep(-1.2, 1.2, u) * (1.0 - smoothstep(wFront * 0.85, wFront * 1.55, u));
+      scoop = Math.max(scoop, localScoop);
     }
 
-    return { height: h, foam: clamp(foam, 0.0, 1.0), faceEnergy: clamp(faceEnergy, 0.0, 1.0) };
+    return { height: h, foam: clamp(foam, 0.0, 1.0), faceEnergy: clamp(faceEnergy, 0.0, 1.0), scoop: clamp(scoop, 0.0, 1.0) };
   }
 
   sampleHeight(worldX, worldZ, t = this.simTime) {
@@ -224,7 +219,7 @@ export class WaveField {
     const normal = new THREE.Vector3(-dhDx, 1.0, -dhDz).normalize();
 
     const shorePush = center.foam * 2.9 + center.faceEnergy * 2.25 + Math.max(center.height, 0.0) * 0.46;
-    const lateralPeelFlow = -this.breakDirection * center.faceEnergy * 1.22;
+    const lateralPeelFlow = -this.breakDirection * center.faceEnergy * 1.25;
     const waterVelocity = new THREE.Vector3(lateralPeelFlow, 0.0, shorePush);
 
     return {
@@ -233,6 +228,7 @@ export class WaveField {
       waterVelocity,
       foam: center.foam,
       faceEnergy: center.faceEnergy,
+      scoop: center.scoop,
     };
   }
 
@@ -270,7 +266,7 @@ export class WaveField {
   }
 
   getLineupSpawnPosition() {
-    const wx = (this.reefOriginX - 10.0) * this.breakDirection;
+    const wx = (this.reefOriginX - 11.0) * this.breakDirection;
     const wz = this.reefOriginZ - 4.0;
     const wy = this.sampleHeight(wx, wz, this.simTime);
     return new THREE.Vector3(wx, wy, wz);

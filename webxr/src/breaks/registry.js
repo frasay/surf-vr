@@ -7,7 +7,6 @@ export const BREAKS = [
   {
     id: 'glass-off',
     name: 'Glass Off',
-    edition: 'SIDE A · NO. 01',
     region: 'Tropical Horseshoe Reef · Sunset',
     tagline: 'Carve a curving sunset coral horseshoe on glassy water with warm slack-key guitar & Rhodes sunset chill.',
     defaultBoardId: 'fish-510',
@@ -35,7 +34,6 @@ export const BREAKS = [
   {
     id: 'pacific-fog',
     name: 'Pacific Fog',
-    edition: 'SIDE A · NO. 02',
     region: 'San Francisco · 37.8°N',
     tagline: 'Drop into heavy 1970s San Francisco outer-reef swells as golden-morning fog drifts past the Golden Gate.',
     defaultBoardId: 'gun-90',
@@ -64,7 +62,6 @@ export const BREAKS = [
   {
     id: 'offshore',
     name: 'Offshore',
-    edition: 'SIDE B · NO. 03',
     region: 'Submerged A-Frame Sandbar Peak',
     tagline: 'Pick Left or Right on every wave off a submerged A-frame sandbar peak groomed by crisp offshore winds.',
     defaultBoardId: 'thruster-61',
@@ -92,7 +89,6 @@ export const BREAKS = [
   {
     id: 'undercurrent',
     name: 'Undercurrent',
-    edition: 'SIDE B · NO. 04',
     region: 'South Pacific Coral Drop-Off · Left',
     tagline: 'Charge a fast-drawing high-noon South Pacific left-hander over a glowing deep-cobalt coral drop-off.',
     defaultBoardId: 'quad-66',
@@ -120,7 +116,6 @@ export const BREAKS = [
   {
     id: 'trade-wind',
     name: 'Trade Wind',
-    edition: 'SIDE A · NO. 05',
     region: 'Garden Island Bay · 242m Shelf',
     tagline: 'Glide 242 meters of golden-morning Hanalei corduroy over an endless sunlit tropical bay shelf.',
     defaultBoardId: 'minimal-76',
@@ -148,9 +143,8 @@ export const BREAKS = [
   {
     id: 'santa-ana',
     name: 'Santa Ana',
-    edition: 'SIDE B · NO. 06',
     region: 'Rincon Point, California · Golden Hour',
-    tagline: 'Connect all three golden-hour sections of Rincon Point over cobblestone kelp beds in dry canyon light.',
+    tagline: 'Drop into a hollow golden-hour Rincon reef scoop over cobblestone kelp beds in warm California canyon light.',
     defaultBoardId: 'egg-610',
     defaultBreakDirection: 1.0,
     defaultWavePresetIndex: 1,
@@ -166,8 +160,8 @@ export const BREAKS = [
     wavePresets: [
       { name: 'The Cove (1.8m)', scale: 0.65, steepness: 1.00 },
       { name: 'Rincon Classic (2.8m)', scale: 1.00, steepness: 1.12 },
-      { name: 'Santa Ana Swell (3.8m)', scale: 1.36, steepness: 1.22 },
-      { name: 'Queen of the Coast (5.2m)', scale: 1.85, steepness: 1.28 },
+      { name: 'Santa Ana Swell (3.4m)', scale: 1.22, steepness: 1.20 },
+      { name: 'Queen of the Coast (4.0m)', scale: 1.42, steepness: 1.24 },
     ],
     toastCaught: 'SANTA ANA! CONNECT ALL THREE POINT SECTIONS ->',
     toastReset: 'OUT BACK AT INDICATOR — RINCON POINT',
@@ -176,7 +170,6 @@ export const BREAKS = [
   {
     id: 'slipstream',
     name: 'Slipstream',
-    edition: 'SIDE A · NO. 07',
     region: 'Golden Sahara Dunes · Dawn Sandbar',
     tagline: 'Skim & drift across a shallow two-stage dawn sandbar reform as towering golden desert dunes glow across the Atlantic.',
     defaultBoardId: 'alaia-54',
@@ -204,7 +197,6 @@ export const BREAKS = [
   {
     id: 'night-glass',
     name: 'Night Glass',
-    edition: 'SIDE B · NO. 08',
     region: 'Moonlit Outer Bay · 280m Glide',
     tagline: 'Glide 280 meters of deep-indigo twilight & silver moonrise swell beneath 35mm stars and bioluminescent foam.',
     defaultBoardId: 'glider-106',
@@ -232,7 +224,6 @@ export const BREAKS = [
   {
     id: 'arctic-drift',
     name: 'Arctic Drift',
-    edition: 'SIDE A · NO. 09',
     region: 'Lofoten, Norway · 68.2°N',
     tagline: 'Carve a punchy blue-hour Lofoten fjord cobble wedge beneath snow-dusted granite peaks & a faint aurora ribbon.',
     defaultBoardId: 'bonzer-64',
@@ -260,7 +251,6 @@ export const BREAKS = [
   {
     id: 'roaring-forty',
     name: 'Roaring Forty',
-    edition: 'SIDE B · NO. 10',
     region: 'The Catlins, Southland NZ · 46.6°S',
     tagline: 'Charge storm-cleared Southern Ocean groundswells off The Catlins — basalt bombora, sweeping current & bull-kelp wall.',
     defaultBoardId: 'quad-66',

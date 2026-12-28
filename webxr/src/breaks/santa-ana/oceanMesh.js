@@ -19,17 +19,23 @@ varying vec3 v_world_normal;
 varying float v_foam;
 varying float v_face_energy;
 varying float v_wave_height;
+varying float v_scoop;
 
 struct OceanEval {
   vec3 pos;
   float foam;
   float face_energy;
+  float scoop;
 };
+
+float sqr(float x) {
+  return x * x;
+}
 
 OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
   float bx = world_x * u_break_dir;
   float steep = max(u_steepness, 0.8);
-  float size_stretch = clamp(u_base_height / 2.6, 0.78, 1.75);
+  float size_stretch = clamp(u_base_height / 2.6, 0.78, 1.55);
 
   float ph1 = world_z * 0.090 + bx * 0.022 - t * 0.80;
   float ph2 = world_z * 0.162 - bx * 0.078 - t * 1.18;
@@ -42,6 +48,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
   float dz_total = 0.0;
   float foam = 0.0;
   float face_energy = 0.0;
+  float scoop = 0.0;
 
   for (int i = 0; i < 4; i++) {
     float fi = float(i);
@@ -49,7 +56,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float z_crest = u_z_spawn + age * u_wave_speed;
 
     float dz_rc = z_crest - u_reef_origin.y;
-    float rivermouth_bowl = exp(-pow((dz_rc - 96.0) / 34.0, 2.0));
+    float rivermouth_bowl = exp(-sqr((dz_rc - 96.0) / 34.0));
     float cove_wedge = smoothstep(118.0, 162.0, dz_rc);
     float bx_peel = (u_reef_origin.x - 5.0) - dz_rc / u_reef_slope + 7.5 * rivermouth_bowl - 11.0 * cove_wedge;
 
@@ -73,46 +80,56 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
 
     float p = bx - bx_peel;
     float crest_spill = smoothstep(-2.6, 7.8, p) * shoal;
-    float pocket = exp(-pow((p + 4.4) / (14.6 * size_stretch), 2.0)) * shoal;
+    float pocket = exp(-sqr((p + 4.4) / (14.6 * size_stretch))) * shoal;
     float shoulder_env = smoothstep(-134.0, -16.0, p);
 
     float section_morph = 1.0 - 0.13 * rivermouth_bowl + 0.15 * cove_wedge;
     float section_pulse = (1.0 + 0.08 * sin(bx * 0.092 - t * 0.58 + fi * 2.1) * shoal) * section_morph;
     float line_amp = mix(0.54, 1.0, shoulder_env) * section_pulse;
-    line_amp += 0.19 * pocket;
+    line_amp += 0.24 * pocket;
     line_amp = mix(line_amp, 0.80, crest_spill * 0.62);
     float wave_amp = u_base_height * mix(0.50, 1.0, shoal) * line_amp * life_env;
 
-    float section_width_scale = 1.0 + 0.22 * rivermouth_bowl - 0.12 * cove_wedge;
-    float w_front = (mix(9.6, 6.3, shoal) * size_stretch * section_width_scale) / steep;
-    w_front = mix(w_front, (5.7 * size_stretch * section_width_scale) / steep, pocket * 0.54);
-    float w_back = 14.8 * size_stretch;
-    float width = mix(w_back, w_front, smoothstep(-3.2, 3.2, u));
+    float section_width_scale = 1.0 + 0.18 * rivermouth_bowl - 0.14 * cove_wedge;
+    float w_front = (mix(9.2, 5.6, shoal) * size_stretch * section_width_scale) / steep;
+    w_front = mix(w_front, (4.8 * size_stretch * section_width_scale) / steep, pocket * 0.65);
+    float w_back = 14.5 * size_stretch;
+    float width = mix(w_back, w_front, smoothstep(-3.0, 3.0, u));
 
-    float crest_bell = exp(-pow(u / width, 2.0));
-    float trough_depth = 0.22 * clamp(steep, 0.96, 1.38) * (1.0 - 0.15 * rivermouth_bowl + 0.12 * cove_wedge);
-    float trough = -trough_depth * shoal * exp(-pow((u - 1.46 * w_front) / (0.94 * w_front), 2.0));
-    float peak_lift = (0.12 * steep) * pocket * exp(-pow((u - 0.24 * size_stretch) / (2.1 * size_stretch / steep), 2.0));
+    float crest_bell = exp(-sqr(u / width));
+    float trough_depth = (0.28 + 0.10 * pocket) * clamp(steep, 0.96, 1.32) * (1.0 - 0.12 * rivermouth_bowl + 0.14 * cove_wedge);
+    float trough = -trough_depth * shoal * exp(-sqr((u - 1.36 * w_front) / (0.86 * w_front)));
+    float peak_lift = (0.18 * steep) * pocket * exp(-sqr((u - 0.18 * size_stretch) / (1.85 * size_stretch / steep)));
     float face_rib = sin(bx * 0.22 - u * 0.34 + t * 1.30) * 0.045 * crest_bell * shoal;
 
     h += wave_amp * (crest_bell + trough + peak_lift) + face_rib;
-    dz_total += crest_bell * shoal * life_env * 0.44 * clamp(wave_amp / 2.6, 0.5, 1.6);
 
-    float foam_width = (1.38 * size_stretch) / sqrt(steep);
-    float top_band = exp(-pow((u - 0.38 * size_stretch / steep) / foam_width, 2.0));
+    // Unified 3D Moving Reef Scoop horizontal displacement (head-safe clamp for <=4.0m waves)
+    float scoop_amp = shoal * life_env * clamp(wave_amp / 2.6, 0.45, 1.38) * (0.28 + 0.72 * pocket);
+    float lip_pitch = exp(-sqr((u - 0.08 * size_stretch) / (1.55 * size_stretch / steep)));
+    float face_hollow = exp(-sqr((u - 0.60 * w_front) / (0.48 * w_front)));
+    float trough_draw = exp(-sqr((u - 1.30 * w_front) / (0.72 * w_front)));
+    dz_total += (lip_pitch * 2.10 - face_hollow * 0.76 - trough_draw * 0.34) * scoop_amp;
+
+    float foam_width = (1.32 * size_stretch) / sqrt(steep);
+    float top_band = exp(-sqr((u - 0.32 * size_stretch / steep) / foam_width));
     float spill_foam = smoothstep(-5.0, 2.0, p) * (1.0 - smoothstep(14.0, 36.0, p)) * top_band * shoal * 0.86;
-    float trail_lace = crest_spill * exp(-pow((u - 1.08 * size_stretch / steep) / (foam_width * 1.26), 2.0)) * 0.44;
+    float trail_lace = crest_spill * exp(-sqr((u - 1.05 * size_stretch / steep) / (foam_width * 1.24))) * 0.44;
     foam = max(foam, max(spill_foam, trail_lace) * life_env);
 
-    float on_front_face = smoothstep(-1.1, 1.7, u) * (1.0 - smoothstep(w_front * 1.12, w_front * 1.90, u));
+    float on_front_face = smoothstep(-1.0, 1.6, u) * (1.0 - smoothstep(w_front * 1.12, w_front * 1.90, u));
     float clean_face = (1.0 - crest_spill * 0.14) * on_front_face * shoal * life_env * line_amp;
     face_energy = max(face_energy, clean_face);
+
+    float local_scoop = pocket * life_env * smoothstep(-1.2, 1.2, u) * (1.0 - smoothstep(w_front * 0.85, w_front * 1.55, u));
+    scoop = max(scoop, local_scoop);
   }
 
   OceanEval out_eval;
   out_eval.pos = vec3(world_x, h, world_z + dz_total);
   out_eval.foam = clamp(foam, 0.0, 1.0);
   out_eval.face_energy = clamp(face_energy, 0.0, 1.0);
+  out_eval.scoop = clamp(scoop, 0.0, 1.0);
   return out_eval;
 }
 
@@ -134,6 +151,7 @@ void main() {
   v_foam = center.foam;
   v_face_energy = center.face_energy;
   v_wave_height = center.pos.y;
+  v_scoop = center.scoop;
 
   gl_Position = projectionMatrix * viewMatrix * vec4(center.pos, 1.0);
 }
@@ -166,6 +184,7 @@ varying vec3 v_world_normal;
 varying float v_foam;
 varying float v_face_energy;
 varying float v_wave_height;
+varying float v_scoop;
 
 vec2 rot2(vec2 p, float c, float s) {
   return vec2(p.x * c - p.y * s, p.x * s + p.y * c);
@@ -237,6 +256,7 @@ void main() {
   float sss = clamp(thin_crest * (0.62 + 0.65 * back_scatter), 0.0, 1.0);
   vec3 sss_col = mix(u_kelp_emerald * 1.12, vec3(0.56, 0.78, 0.50), back_scatter * 0.55);
   water_body = mix(water_body, sss_col, sss * 0.80);
+  water_body = mix(water_body, vec3(0.18, 0.76, 0.68), clamp(v_scoop * (0.42 + 0.35 * back_scatter), 0.0, 0.62));
 
   float clarity = clamp((1.0 - fresnel) * smoothstep(9.5, 1.3, seabed_depth) * (0.44 + 0.48 * detail_fade), 0.0, 0.78);
   vec3 water_col = mix(water_body, seabed_col * absorb + water_body * (1.0 - absorb) * 0.56, clarity);

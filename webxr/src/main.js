@@ -185,11 +185,9 @@ function applyVinylSleeveTheme(brk) {
   document.title = `${brk.name} — SURF VR | 10-Break WebXR Surfing Anthology`;
 
   const elTitle = document.getElementById('break-title');
-  const elEdition = document.getElementById('sleeve-edition');
   const elRegion = document.getElementById('break-region');
   const elTagline = document.getElementById('break-tagline');
   if (elTitle) elTitle.textContent = brk.name;
-  if (elEdition) elEdition.textContent = brk.edition;
   if (elRegion) elRegion.textContent = brk.region;
   if (elTagline) elTagline.textContent = brk.tagline;
 
