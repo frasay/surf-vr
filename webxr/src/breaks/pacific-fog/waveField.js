@@ -177,6 +177,36 @@ export class WaveField {
     return this.evaluateRaw(worldX, worldZ, t).height;
   }
 
+  /**
+   * Shifting Ocean Beach outer sandbar & dark Northern California granite shelf (meters).
+   * Mirrors sample_seabed_depth() in pacific-fog/oceanMesh.js bit-for-bit.
+   */
+  sampleReefDepth(worldX, worldZ) {
+    const bx = worldX * this.breakDirection;
+    const barCenterX = this.reefOriginX - 5.0 - (worldZ - this.reefOriginZ) / this.reefSlope;
+    const dBar = bx - barCenterX;
+    const outerBar = Math.exp(-Math.pow(dBar / 18.0, 2.0)) *
+      smoothstep(this.reefOriginZ - 24.0, this.reefOriginZ + 12.0, worldZ) *
+      (1.0 - smoothstep(this.zFadeOut - 34.0, this.zFadeOut, worldZ));
+    const sandRip = 0.25 * Math.sin(worldX * 0.08 + worldZ * 0.06);
+    const offshoreDrop = smoothstep(-28.0, -72.0, worldZ);
+    const baseDepth = lerp(5.4, 15.5, offshoreDrop);
+    return clamp(baseDepth - outerBar * 3.65 + sandRip, 1.55, 16.0);
+  }
+
+  /**
+   * Golden Gate ebb-tide current flowing across the Ocean Beach outer sandbar.
+   */
+  sampleCurrent(worldX, worldZ) {
+    const depth = this.sampleReefDepth(worldX, worldZ);
+    const overBar = 1.0 - smoothstep(2.0, 7.5, depth);
+    const activeZone = smoothstep(this.reefOriginZ - 24.0, this.reefOriginZ + 10.0, worldZ) *
+      (1.0 - smoothstep(this.zFadeOut - 30.0, this.zFadeOut, worldZ));
+    const vx = -this.breakDirection * (0.65 + overBar * 0.85) * activeZone;
+    const vz = -0.42 * overBar * activeZone;
+    return { vx, vz, depth };
+  }
+
   sampleFull(worldX, worldZ, t = this.simTime) {
     const center = this.evaluateRaw(worldX, worldZ, t);
     const eps = 0.30;
@@ -189,14 +219,17 @@ export class WaveField {
     const dhDz = (hzp - hzm) / (2.0 * eps);
     const normal = new THREE.Vector3(-dhDx, 1.0, -dhDz).normalize();
 
-    const shorePush = center.foam * 2.8 + center.faceEnergy * 1.9 + Math.max(center.height, 0.0) * 0.42;
-    const lateralPeelFlow = -this.breakDirection * center.faceEnergy * 0.90;
+    const curr = this.sampleCurrent(worldX, worldZ);
+    const shorePush = center.foam * 2.8 + center.faceEnergy * 1.9 + Math.max(center.height, 0.0) * 0.42 + curr.vz;
+    const lateralPeelFlow = -this.breakDirection * center.faceEnergy * 0.90 + curr.vx;
     const waterVelocity = new THREE.Vector3(lateralPeelFlow, 0.0, shorePush);
 
     return {
       height: center.height,
       normal,
       waterVelocity,
+      currentVx: curr.vx,
+      currentVz: curr.vz,
       foam: center.foam,
       faceEnergy: center.faceEnergy,
     };

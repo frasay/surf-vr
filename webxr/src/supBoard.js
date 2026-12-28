@@ -461,7 +461,7 @@ export class SupBoard {
     }
     for (let i = this.visualRoot.children.length - 1; i >= 0; i--) {
       const child = this.visualRoot.children[i];
-      if (child !== this._wakeMesh) {
+      if (child !== this._wakeMesh && child !== this._biolumLight) {
         this.visualRoot.remove(child);
       }
     }
@@ -740,19 +740,23 @@ export class SupBoard {
   _buildWakeSpray() {
     this._wakeCount = 60;
     const geo = new THREE.IcosahedronGeometry(0.082, 0);
-    const mat = new THREE.MeshBasicMaterial({
+    this._wakeMat = new THREE.MeshBasicMaterial({
       color: 0xfffaf0,
       transparent: true,
       opacity: 0.62,
       depthWrite: false,
     });
-    this._wakeMesh = new THREE.InstancedMesh(geo, mat, this._wakeCount);
+    this._wakeMesh = new THREE.InstancedMesh(geo, this._wakeMat, this._wakeCount);
     this._wakeMesh.frustumCulled = false;
     this._wakeData = [];
     for (let i = 0; i < this._wakeCount; i++) {
       this._wakeData.push({ pos: new THREE.Vector3(), vel: new THREE.Vector3(), life: Math.random() });
     }
     this._dummy = new THREE.Object3D();
+    this._biolumActive = false;
+    this._biolumLight = new THREE.PointLight(0x18f0ff, 0.0, 5.5, 1.6);
+    this._biolumLight.position.set(0.0, 0.16, 0.72);
+    this.visualRoot.add(this._biolumLight);
     this.visualRoot.add(this._wakeMesh);
   }
 
@@ -762,6 +766,34 @@ export class SupBoard {
     const carveMag = Math.abs(this.armCarveInput);
     const carveDir = Math.sign(this.armCarveInput || 0);
     const active = speed > 2.2 && !this.isWipedOut;
+
+    // Electric cyan-blue bioluminescent plankton wake & rail underglow on Night Glass!
+    const isNightGlass = Boolean(this.settings && this.settings.selectedBreakId === 'night-glass');
+    if (isNightGlass !== this._biolumActive && this._wakeMat) {
+      this._biolumActive = isNightGlass;
+      if (isNightGlass) {
+        this._wakeMat.color.setHex(0x28f4ff);
+        this._wakeMat.opacity = 0.90;
+        this._wakeMat.blending = THREE.AdditiveBlending;
+      } else {
+        this._wakeMat.color.setHex(0xfffaf0);
+        this._wakeMat.opacity = 0.62;
+        this._wakeMat.blending = THREE.NormalBlending;
+      }
+      this._wakeMat.needsUpdate = true;
+    }
+
+    if (this._biolumLight) {
+      if (isNightGlass && active) {
+        const energy = clamp((speed - 2.0) / 8.0, 0.0, 1.0) * (0.65 + carveMag * 0.95 + stall * 0.85 + this.pumpBoost * 0.75);
+        this._biolumLight.intensity = 1.15 + energy * 2.6;
+        this._biolumLight.position.x = -carveDir * carveMag * 0.35;
+      } else {
+        this._biolumLight.intensity = 0.0;
+      }
+    }
+
+    const biolumBoost = isNightGlass ? 1.24 : 1.0;
 
     for (let i = 0; i < this._wakeCount; i++) {
       const w = this._wakeData[i];
@@ -784,7 +816,7 @@ export class SupBoard {
         w.pos.addScaledVector(w.vel, delta);
       }
       const sc = active
-        ? Math.sin(Math.min(w.life, 1.0) * Math.PI) * (1.16 + carveMag * 0.80 + stall * 0.75)
+        ? Math.sin(Math.min(w.life, 1.0) * Math.PI) * (1.16 + carveMag * 0.80 + stall * 0.75) * biolumBoost
         : 0.001;
       this._dummy.position.copy(w.pos);
       this._dummy.scale.setScalar(Math.max(sc, 0.001));

@@ -192,6 +192,22 @@ export class WaveField {
     return this.evaluateRaw(worldX, worldZ, t).height;
   }
 
+  /**
+   * True reef-draw undercurrent along the shallow cobalt coral ledge:
+   * - Over the shallow coral shelf (depth < 5.5m): pulls strongly along the break line (-bdir)
+   * - Over the deep abyss drop-off (depth > 6.5m): subtle seaward suction off the reef shelf
+   */
+  sampleCurrent(worldX, worldZ) {
+    const depth = this.sampleReefDepth(worldX, worldZ);
+    const onLedge = 1.0 - smoothstep(1.4, 6.2, depth);
+    const onDropOff = smoothstep(5.5, 13.0, depth);
+    const activeZone = smoothstep(this.reefOriginZ - 26.0, this.reefOriginZ + 8.0, worldZ) *
+      (1.0 - smoothstep(this.zFadeOut - 28.0, this.zFadeOut, worldZ));
+    const vx = -this.breakDirection * onLedge * 2.15 * activeZone;
+    const vz = -onDropOff * 0.55 * activeZone;
+    return { vx, vz, depth };
+  }
+
   sampleFull(worldX, worldZ, t = this.simTime) {
     const center = this.evaluateRaw(worldX, worldZ, t);
     const eps = 0.28;
@@ -204,14 +220,17 @@ export class WaveField {
     const dhDz = (hzp - hzm) / (2.0 * eps);
     const normal = new THREE.Vector3(-dhDx, 1.0, -dhDz).normalize();
 
-    const shorePush = center.foam * 2.9 + center.faceEnergy * 2.25 + Math.max(center.height, 0.0) * 0.46;
-    const lateralPeelFlow = -this.breakDirection * center.faceEnergy * 1.30;
+    const curr = this.sampleCurrent(worldX, worldZ);
+    const shorePush = center.foam * 2.9 + center.faceEnergy * 2.25 + Math.max(center.height, 0.0) * 0.46 + curr.vz;
+    const lateralPeelFlow = -this.breakDirection * center.faceEnergy * 1.30 + curr.vx;
     const waterVelocity = new THREE.Vector3(lateralPeelFlow, 0.0, shorePush);
 
     return {
       height: center.height,
       normal,
       waterVelocity,
+      currentVx: curr.vx,
+      currentVz: curr.vz,
       foam: center.foam,
       faceEnergy: center.faceEnergy,
     };

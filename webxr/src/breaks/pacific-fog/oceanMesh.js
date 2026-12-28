@@ -144,6 +144,10 @@ uniform vec3 u_jade_color;
 uniform vec3 u_sky_reflect_color;
 uniform vec3 u_sky_zenith_color;
 uniform vec3 u_haze_color;
+uniform float u_break_dir;
+uniform vec2 u_reef_origin;
+uniform float u_reef_slope;
+uniform float u_z_fade_out;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -153,6 +157,19 @@ varying float v_wave_height;
 
 vec2 rot2(vec2 p, float c, float s) {
   return vec2(p.x * c - p.y * s, p.x * s + p.y * c);
+}
+
+float sample_seabed_depth(vec2 xz) {
+  float bx = xz.x * u_break_dir;
+  float barCenterX = u_reef_origin.x - 5.0 - (xz.y - u_reef_origin.y) / u_reef_slope;
+  float dBar = bx - barCenterX;
+  float outerBar = exp(-pow(dBar / 18.0, 2.0)) *
+    smoothstep(u_reef_origin.y - 24.0, u_reef_origin.y + 12.0, xz.y) *
+    (1.0 - smoothstep(u_z_fade_out - 34.0, u_z_fade_out, xz.y));
+  float sandRip = 0.25 * sin(xz.x * 0.08 + xz.y * 0.06);
+  float offshoreDrop = smoothstep(-28.0, -72.0, xz.y);
+  float baseDepth = mix(5.4, 15.5, offshoreDrop);
+  return clamp(baseDepth - outerBar * 3.65 + sandRip, 1.55, 16.0);
 }
 
 void main() {
@@ -195,6 +212,16 @@ void main() {
   // Subtle organic fluid shading from normal-map wavelets
   float fluid_tone = (n1.z + n2.z) * 0.5;
   water_col *= (0.76 + 0.32 * ndotl + (fluid_tone - 0.85) * 0.28);
+
+  // Beer-Lambert Ocean Beach outer sandbar & dark coastal granite seabed visibility
+  float seabed_depth = sample_seabed_depth(p) + max(v_wave_height, 0.0);
+  vec2 refr_p = p + N_rip.xz * min(seabed_depth * 0.35, 1.8);
+  float sand_tex = 0.5 + 0.5 * sin(refr_p.x * 0.45 + sin(refr_p.y * 0.32)) * cos(refr_p.y * 0.38);
+  vec3 sandbar_col = mix(vec3(0.24, 0.27, 0.23), vec3(0.42, 0.40, 0.32), sand_tex);
+  float caustic = pow(clamp(0.5 + 0.5 * (n1.x * n2.y - n1.y * n2.x), 0.0, 1.0), 3.0) * (0.35 + 0.65 * ndotl);
+  sandbar_col += vec3(0.16, 0.20, 0.16) * caustic * detail_fade;
+  vec3 transmittance = exp(-seabed_depth * vec3(0.62, 0.34, 0.28));
+  water_col = mix(water_col, sandbar_col, clamp(transmittance.g * 0.68, 0.0, 0.62) * (1.0 - fresnel));
 
   // Two-Tone Sky-Gradient Fresnel Reflection (warm golden morning fog on steep faces -> cool slate-blue zenith on troughs)
   vec3 R = reflect(-V, N_rip);
