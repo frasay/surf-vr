@@ -458,7 +458,120 @@
       .audio-pills { margin-bottom: 8px; }
       .controls-strip { padding-top: 7px; font-size: 10px; line-height: 1.5; }
     }
+
+    /* Contact / Feedback Link & 1970s Sun-Funk Modal */
+    .feedback-row {
+      margin-top: 8px;
+      text-align: center;
+    }
+    button.link-btn {
+      background: transparent;
+      border: none;
+      color: var(--break-primary);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+    button.link-btn:hover { color: var(--ink); }
+
+    #feedback-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(31, 21, 16, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 40;
+      padding: 16px;
+      overflow-y: auto;
+      touch-action: auto;
+    }
+    #feedback-modal.open { display: flex; }
+    .modal-card {
+      max-width: 460px;
+      width: 100%;
+      margin: auto 0;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 20px 20px 18px;
+      box-shadow: 8px 8px 0 var(--ink);
+      text-align: left;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-header h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 24px;
+      color: var(--ink);
+    }
+    .modal-close {
+      background: var(--stock);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 4px 10px;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+    }
+    .fb-field { margin-bottom: 10px; }
+    .fb-field label {
+      display: block;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .fb-field input,
+    .fb-field select,
+    .fb-field textarea {
+      width: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 13px;
+      padding: 8px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--ink);
+      -webkit-user-select: text;
+      user-select: text;
+      touch-action: auto;
+    }
+    .fb-field textarea { min-height: 82px; resize: vertical; }
+    .fb-turnstile { margin: 10px 0 12px; min-height: 65px; }
+    .fb-status {
+      margin-top: 10px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      display: none;
+    }
+    .fb-status.visible { display: block; }
+    .fb-status.success { color: #2b6e4b; }
+    .fb-status.error { color: #b52822; }
   </style>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 </head>
 <body>
   <div id="overlay">
@@ -523,7 +636,51 @@
           <strong>VR:</strong> Arms tilt = Carve · <strong>L-Trig</strong> = Stall · <strong>R-Trig</strong> = Trim · <strong>Menu</strong> = Switch Break / Board<br/>
           <strong>Keys:</strong> A/D Carve · S/W Stall/Trim · <strong>B</strong> Next Break · 1 Swell · J Song · N Sound · R Reset
         </div>
+
+        <div class="feedback-row">
+          <button id="btn-open-feedback" type="button" class="link-btn">Contact / Send Feedback &amp; Wave Ideas</button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <div id="feedback-modal" role="dialog" aria-modal="true" aria-labelledby="fb-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="fb-title">Contact &amp; Feedback</h2>
+        <button id="btn-close-feedback" type="button" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <form id="feedback-form" novalidate>
+        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden;">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+        <div class="fb-field">
+          <label for="fb-name">Name *</label>
+          <input id="fb-name" name="name" type="text" required placeholder="Your name" autocomplete="name" />
+        </div>
+        <div class="fb-field">
+          <label for="fb-email">Email *</label>
+          <input id="fb-email" name="email" type="email" required placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="fb-field">
+          <label for="fb-headset">Device / Headset</label>
+          <select id="fb-headset" name="headset">
+            <option value="Meta Quest 3 / 3S">Meta Quest 3 / 3S</option>
+            <option value="Meta Quest 2">Meta Quest 2</option>
+            <option value="PICO / Other VR">PICO / Other VR</option>
+            <option value="PCVR">PCVR</option>
+            <option value="Tablet / Phone">Tablet / Phone</option>
+            <option value="Desktop Browser">Desktop Browser</option>
+          </select>
+        </div>
+        <div class="fb-field">
+          <label for="fb-message">Message *</label>
+          <textarea id="fb-message" name="message" required placeholder="Which break, board, or wave idea would you love to see next?"></textarea>
+        </div>
+        <div id="fb-turnstile" class="fb-turnstile"></div>
+        <button id="fb-submit" type="submit" class="primary" style="width:100%;padding:11px 16px;font-size:13px;">Send Feedback</button>
+        <p id="fb-status" class="fb-status" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </div>
 

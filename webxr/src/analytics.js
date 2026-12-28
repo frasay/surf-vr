@@ -1,8 +1,10 @@
 let initialized = false;
 
+const DEFAULT_GA_ID = 'G-B14FB2RVES';
+
 export function initAnalytics() {
   if (initialized || typeof window === 'undefined') return;
-  const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID;
+  const measurementId = (import.meta.env.VITE_GA_MEASUREMENT_ID || DEFAULT_GA_ID).trim();
   if (!measurementId) return;
 
   window.dataLayer = window.dataLayer || [];
