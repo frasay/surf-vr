@@ -96,12 +96,12 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float face_rib = sin(world_x * 0.24 - u * 0.36 + t * 1.4) * 0.055 * crest_bell * shoal;
 
     h += wave_amp * (crest_bell + trough + peak_lift) + face_rib;
-    // Unified 3D Moving Reef Scoop horizontal displacement (head-safe clamp for <=4.0m A-frame peak)
+    // Unified 3D Moving Reef Scoop horizontal displacement (head-safe clamp for <=4.0m, silk-smoothed lip)
     float scoop_amp = shoal * life_env * clamp(wave_amp / 2.6, 0.45, 1.36) * (0.28 + 0.72 * pocket);
-    float ul = (u - 0.08 * size_stretch) / (1.55 * size_stretch / steep);
-    float uf = (u - 0.60 * w_front) / (0.48 * w_front);
-    float ud = (u - 1.30 * w_front) / (0.72 * w_front);
-    dz_total += (exp(-(ul * ul)) * 2.08 - exp(-(uf * uf)) * 0.76 - exp(-(ud * ud)) * 0.34) * scoop_amp;
+    float ul = (u - 0.08 * size_stretch) / (1.95 * size_stretch / steep);
+    float uf = (u - 0.62 * w_front) / (0.58 * w_front);
+    float ud = (u - 1.32 * w_front) / (0.78 * w_front);
+    dz_total += (exp(-(ul * ul)) * 2.02 - exp(-(uf * uf)) * 0.74 - exp(-(ud * ud)) * 0.34) * scoop_amp;
 
     float foam_width = (1.32 * size_stretch) / sqrt(steep);
     float ub = (u - 0.32 * size_stretch / steep) / foam_width;
@@ -280,7 +280,7 @@ export class OceanMesh {
     this.group = new THREE.Group();
     this.gridSegments = 176;
     this.halfExtent = 280.0;
-    this.snapStep = 2.0;
+    this.snapStep = 0.5;
 
     let normalTex = null;
     if (typeof document !== 'undefined') {
