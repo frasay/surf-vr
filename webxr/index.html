@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>SURF VR — 10-Break WebXR Surfing Anthology</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,WONK,wght@1,9..144,100,1,900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600;800&family=Playfair+Display:ital,wght@1,900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream: #f4e7ce;
+      --stock: #faf1de;
+      --ink: #1f1510;
+      --umber: #5a4638;
+      --kelp: #3b6e4c;
+      --break-primary: #d94e1f;
+      --break-secondary: #1c6e73;
+      --break-kelp: #3b6e4c;
+      --break-sun: #e8a317;
+      --break-sky: #f2be6b;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a2428;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    canvas { display: block; }
+    .mono {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Warm translucent sunlit veil over the live 3D WebGL ocean */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 16px;
+      z-index: 20;
+      background:
+        radial-gradient(ellipse 85% 60% at 50% 18%, rgba(232, 163, 23, 0.20), transparent 65%),
+        rgba(31, 21, 16, 0.46);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #overlay.hidden { display: none; }
+
+    /* 1970s Sun-Funk Surf-Film Vinyl Sleeve Jacket */
+    .vinyl-jacket {
+      width: 100%;
+      max-width: 688px;
+      margin: auto 0;
+      flex-shrink: 0;
+      background: var(--cream);
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 8px 8px 0 var(--ink);
+      overflow: hidden;
+      text-align: center;
+      transition: border-color 0.25s var(--ease);
+    }
+
+    /* Bold 70s Anime Cel-Art Sun & 3-Layer Wave Ribbons Banner */
+    .cel-banner {
+      position: relative;
+      height: clamp(82px, 14vh, 126px);
+      border-bottom: 2.5px solid var(--ink);
+      overflow: hidden;
+      background: var(--break-sky);
+      transition: background-color 0.35s var(--ease);
+    }
+    .cel-banner svg { width: 100%; height: 100%; display: block; }
+    .sleeve-edition {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: var(--stock);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .sleeve-board {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: var(--ink);
+      color: var(--break-sun);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .jacket-body {
+      padding: 14px 22px 16px;
+    }
+
+    /* Record-Crate Break Switcher Row */
+    .break-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .crate-arrow {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: var(--stock);
+      color: var(--ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease), background 0.15s;
+    }
+    .crate-arrow:hover {
+      background: var(--break-sun);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .crate-arrow:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+
+    .title-stack {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Groovy 1970s Swash Serif Title */
+    h1.groovy-title {
+      font-family: "Fraunces", "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-weight: 900;
+      font-variation-settings: "SOFT" 100, "WONK" 1;
+      font-size: clamp(34px, 7.2vw, 60px);
+      line-height: 0.96;
+      letter-spacing: -0.015em;
+      max-width: 100%;
+      color: var(--break-sun);
+      -webkit-text-stroke: 2.2px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 3px 3px 0 var(--break-primary), 6px 6px 0 var(--ink);
+      margin-bottom: 6px;
+      user-select: none;
+    }
+
+    .region-sub {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--break-primary);
+      margin-bottom: 8px;
+    }
+
+    /* Retro SURF VR Vinyl Label Stamp */
+    .surf-vr-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--ink);
+      color: var(--cream);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 16px;
+      margin-bottom: 10px;
+    }
+    .stripes { display: flex; gap: 3px; }
+    .stripes i {
+      display: block;
+      width: 6px;
+      height: 10px;
+      border-radius: 2px;
+      transform: skewX(-16deg);
+    }
+    .surf-vr-stamp span {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.34em;
+      padding-left: 0.34em;
+    }
+
+    /* 10-Break Vinyl Crate Strip */
+    .break-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto 10px;
+      max-width: 630px;
+    }
+    .break-chip {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      background: var(--stock);
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s var(--ease), background 0.15s, color 0.15s;
+    }
+    .break-chip:hover {
+      transform: translate(-1px, -1px);
+      background: #fff8e8;
+    }
+    .break-chip.is-active {
+      background: var(--break-primary);
+      color: var(--stock);
+      transform: translate(-1px, -1px);
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    p.tagline {
+      max-width: 530px;
+      margin: 0 auto 9px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #3a2d24;
+    }
+
+    .vr-status {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--break-primary);
+      margin-bottom: 10px;
+      min-height: 16px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      max-width: 480px;
+      margin: 0 auto 11px;
+    }
+    button.primary, button.secondary {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      padding: 12px 14px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.13s var(--ease), box-shadow 0.13s var(--ease);
+    }
+    button.primary {
+      background: var(--break-primary);
+      color: var(--stock);
+    }
+    button.secondary {
+      background: var(--stock);
+      color: var(--ink);
+    }
+    button.primary:hover:not(:disabled), button.secondary:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+    button.primary:active:not(:disabled), button.secondary:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0 var(--ink);
+    }
+    button.primary:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .audio-pills {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 11px;
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--stock);
+      color: var(--ink);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      box-shadow: 2px 2px 0 var(--ink);
+      cursor: pointer;
+      transition: transform 0.12s var(--ease);
+    }
+    .pill-btn::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--kelp);
+      border: 1.5px solid var(--ink);
+      display: inline-block;
+    }
+    .pill-btn.is-off::before { background: #c5b69e; }
+    .pill-btn.quiver-pill::before { background: var(--break-sun); }
+    .pill-btn:hover { transform: translate(-1px, -1px); }
+
+    .controls-strip {
+      border-top: 2px dashed rgba(31, 21, 16, 0.24);
+      padding-top: 9px;
+      font-size: 10.5px;
+      line-height: 1.65;
+      color: var(--umber);
+    }
+    .controls-strip strong { color: var(--ink); }
+
+    /* In-game Floating Control Bar (Desktop / Tablet) */
+    #floating-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      display: none;
+      gap: 7px;
+      z-index: 15;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      max-width: calc(100vw - 24px);
+    }
+    #floating-bar.visible { display: flex; }
+    .hud-btn {
+      background: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      box-shadow: 3px 3px 0 var(--ink);
+      cursor: pointer;
+    }
+    .hud-btn:hover { background: var(--stock); }
+    .hud-btn.accent { background: var(--break-primary); color: var(--stock); }
+
+    /* Tablet / Touch Carving Pad */
+    #touch-controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 22px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      z-index: 16;
+      pointer-events: none;
+    }
+    #touch-controls.visible { display: flex; }
+    .touch-hint {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      background: var(--cream);
+      border: 2px solid var(--ink);
+      padding: 4px 12px;
+      border-radius: 999px;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    #carve-pad {
+      pointer-events: auto;
+      width: min(320px, 78vw);
+      height: 54px;
+      border-radius: 999px;
+      background: rgba(244, 231, 206, 0.90);
+      border: 2.5px solid var(--ink);
+      position: relative;
+      touch-action: none;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    #carve-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--break-primary);
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+      pointer-events: none;
+    }
+
+    @media (max-width: 520px) {
+      .actions { grid-template-columns: 1fr; }
+      .jacket-body { padding: 12px 14px 14px; }
+    }
+
+    /* Compact viewport safeguard for landscape iPads & short laptop screens */
+    @media (max-height: 780px) {
+      #overlay { padding: 8px 12px; }
+      .cel-banner { height: 76px; }
+      .jacket-body { padding: 10px 18px 12px; }
+      h1.groovy-title { font-size: clamp(32px, 6.2vw, 50px); margin-bottom: 4px; }
+      .region-sub { margin-bottom: 5px; font-size: 10px; }
+      .surf-vr-stamp { margin-bottom: 7px; padding: 3px 14px; }
+      .break-strip { gap: 4px; margin-bottom: 7px; }
+      .break-chip { padding: 4px 8px; font-size: 9.5px; }
+      p.tagline { margin-bottom: 6px; font-size: 12px; line-height: 1.38; }
+      .vr-status { margin-bottom: 7px; font-size: 10.5px; }
+      .actions { gap: 7px; margin-bottom: 8px; }
+      button.primary, button.secondary { padding: 9px 12px; font-size: 11.5px; }
+      .audio-pills { margin-bottom: 8px; }
+      .controls-strip { padding-top: 7px; font-size: 10px; line-height: 1.5; }
+    }
+  </style>
+</head>
+<body>
+  <div id="overlay">
+    <div class="vinyl-jacket">
+      <div class="cel-banner" id="cel-banner">
+        <span class="sleeve-edition mono" id="sleeve-edition">SIDE A · NO. 01</span>
+        <button class="sleeve-board mono" id="sleeve-board" type="button" title="Open Board Quiver">5'10" Twin-Fin Fish ▾</button>
+        <svg viewBox="0 0 640 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect id="svg-sky" width="640" height="140" fill="#f2be6b"/>
+          <g id="svg-sun-rays" stroke="#1f1510" stroke-width="2" opacity="0.22">
+            <line x1="320" y1="68" x2="170" y2="10"/><line x1="320" y1="68" x2="235" y2="6"/>
+            <line x1="320" y1="68" x2="320" y2="2"/><line x1="320" y1="68" x2="405" y2="6"/>
+            <line x1="320" y1="68" x2="470" y2="10"/>
+          </g>
+          <circle id="svg-sun" cx="320" cy="68" r="36" fill="#e8a317" stroke="#1f1510" stroke-width="3"/>
+          <path id="svg-wave-1" d="M-10,96 C110,66 230,112 370,84 C470,64 560,96 650,76 L650,150 L-10,150 Z" fill="#1c6e73" stroke="#1f1510" stroke-width="2.5"/>
+          <path id="svg-wave-2" d="M-10,114 C135,88 265,128 415,100 C515,82 585,112 650,98 L650,150 L-10,150 Z" fill="#d94e1f" stroke="#1f1510" stroke-width="2.5"/>
+          <path id="svg-wave-3" d="M-10,128 C160,112 310,136 470,118 C550,108 605,126 650,118 L650,150 L-10,150 Z" fill="#3b6e4c" stroke="#1f1510" stroke-width="2.5"/>
+        </svg>
+      </div>
+
+      <div class="jacket-body">
+        <div class="break-nav-row">
+          <button id="btn-prev-break" class="crate-arrow" type="button" aria-label="Previous break" title="Previous Break">◀</button>
+          <div class="title-stack">
+            <h1 class="groovy-title" id="break-title">Glass Off</h1>
+            <div class="region-sub mono" id="break-region">Tropical Horseshoe Reef · Sunset</div>
+          </div>
+          <button id="btn-next-break" class="crate-arrow" type="button" aria-label="Next break" title="Next Break">▶</button>
+        </div>
+
+        <div class="surf-vr-stamp mono">
+          <div class="stripes" id="stamp-stripes-l">
+            <i style="background:#d94e1f"></i><i style="background:#e8a317"></i><i style="background:#1c6e73"></i>
+          </div>
+          <span>SURF VR · 10 BREAKS</span>
+          <div class="stripes" id="stamp-stripes-r">
+            <i style="background:#1c6e73"></i><i style="background:#e8a317"></i><i style="background:#d94e1f"></i>
+          </div>
+        </div>
+
+        <div class="break-strip" id="break-strip" role="tablist" aria-label="Select surf break"></div>
+
+        <p class="tagline" id="break-tagline">
+          Carve a curving sunset coral horseshoe on glassy water with warm slack-key guitar &amp; Rhodes sunset chill.
+        </p>
+
+        <div class="vr-status mono" id="vr-status">Checking WebXR headset support...</div>
+
+        <div class="actions">
+          <button id="btn-enter-vr" class="primary" disabled>Enter VR</button>
+          <button id="btn-desktop" class="secondary">Play on Desktop / Tablet</button>
+        </div>
+
+        <div class="audio-pills">
+          <button id="btn-quiver" class="pill-btn quiver-pill" type="button">Quiver: 5'10" Fish</button>
+          <button id="btn-intro-song" class="pill-btn" type="button">Song: ON</button>
+          <button id="btn-intro-sound" class="pill-btn" type="button">Sound: ON</button>
+        </div>
+
+        <div class="controls-strip mono">
+          <strong>VR:</strong> Arms tilt = Carve · <strong>L-Trig</strong> = Stall · <strong>R-Trig</strong> = Trim · <strong>Menu</strong> = Switch Break / Board<br/>
+          <strong>Keys:</strong> A/D Carve · S/W Stall/Trim · <strong>B</strong> Next Break · 1 Swell · J Song · N Sound · R Reset
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="floating-bar">
+    <button id="btn-reenter-vr" class="hud-btn accent" style="display:none;">Enter VR</button>
+    <button id="btn-break" class="hud-btn accent">Break: Glass Off</button>
+    <button id="btn-quiver-hud" class="hud-btn">Board</button>
+    <button id="btn-wave" class="hud-btn">Swell</button>
+    <button id="btn-song" class="hud-btn">Song: ON</button>
+    <button id="btn-sound" class="hud-btn">Sound: ON</button>
+    <button id="btn-lineup" class="hud-btn">Lineup</button>
+    <button id="btn-menu" class="hud-btn">Menu</button>
+  </div>
+
+  <div id="touch-controls">
+    <div class="touch-hint">Slide Left / Right to Carve</div>
+    <div id="carve-pad"><div id="carve-knob"></div></div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+node_modules/
+webxr/node_modules/
+webxr/dist/
+.DS_Store
