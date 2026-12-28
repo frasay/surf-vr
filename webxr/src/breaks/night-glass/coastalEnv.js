@@ -112,25 +112,37 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Deep indigo twilight sky (silver-slate horizon -> midnight blue mid -> deep indigo zenith)
-          vec3 sky_zenith = vec3(0.03, 0.07, 0.16);
-          vec3 sky_mid = vec3(0.09, 0.18, 0.30);
-          vec3 sky_horiz = vec3(0.26, 0.36, 0.48);
+          // Unified deep nautical-twilight blue sky matched to twilight-matte.jpg (no black seam!)
+          vec3 sky_horiz = vec3(0.17, 0.27, 0.38);
+          vec3 sky_mid = vec3(0.08, 0.18, 0.31);
+          vec3 sky_zenith = vec3(0.03, 0.08, 0.17);
           vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
-          col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
+          col = mix(col, sky_zenith, smoothstep(0.24, 0.88, up));
 
-          // Subtle moonlit high-altitude night clouds
-          vec2 cloud_uv = d.xz / (max(d.y, 0.08) + 0.18) * 1.08 + vec2(u_time * 0.005, 0.0);
+          // Soft silver-blue drifting night clouds
+          vec2 cloud_uv = d.xz / (max(d.y, 0.08) + 0.18) * 1.15 + vec2(u_time * 0.004, 0.0);
           float c1 = vnoise(cloud_uv);
-          float c2 = vnoise(cloud_uv * 2.4 + vec2(4.1, 1.7));
-          float c_val = c1 * 0.65 + c2 * 0.35;
-          float cloud_body = smoothstep(0.58, 0.84, c_val) * smoothstep(0.08, 0.28, d.y);
-          col = mix(col, vec3(0.32, 0.44, 0.58), cloud_body * 0.26);
+          float c2 = vnoise(cloud_uv * 2.5 + vec2(4.1, 1.7));
+          float c3 = vnoise(cloud_uv * 5.2 + vec2(1.9, 6.3));
+          float c_val = c1 * 0.56 + c2 * 0.30 + c3 * 0.14;
+          float cloud_body = smoothstep(0.50, 0.80, c_val) * smoothstep(0.04, 0.26, d.y);
 
-          // Soft silver moonrise glow ahead-left over the open ocean (no harsh disc)
-          float moon_dot = max(dot(d, normalize(u_sun_dir)), 0.0);
-          float moon_glow = pow(moon_dot, 5.5) * 0.38;
-          col = mix(col, vec3(0.74, 0.85, 0.96), clamp(moon_glow, 0.0, 0.48));
+          // Small, 100% mathematically round full moon on the sky sphere (never squashed!)
+          // partially veiled behind drifting night clouds for a natural 35mm cinema feel
+          vec3 moon_dir = normalize(u_sun_dir);
+          float moon_dot = max(dot(d, moon_dir), 0.0);
+          float halo_wide = pow(moon_dot, 7.0) * 0.34;
+          float halo_tight = pow(moon_dot, 85.0) * 0.42;
+          float moon_disc = smoothstep(0.99962, 0.99974, moon_dot);
+          // Subtle soft lunar maria shading across the round disc
+          float maria = 0.86 + 0.14 * vnoise(d.xy * 180.0 + vec2(3.2, 7.4));
+          // Drifting cloud veil softens the moon naturally
+          float cloud_veil = clamp(cloud_body * 0.72, 0.0, 0.65);
+
+          col = mix(col, vec3(0.58, 0.72, 0.88), clamp(halo_wide, 0.0, 0.42));
+          col = mix(col, vec3(0.26, 0.39, 0.54), cloud_body * 0.34);
+          col += vec3(0.76, 0.86, 0.96) * halo_tight * (1.0 - cloud_veil * 0.45);
+          col = mix(col, vec3(0.95, 0.97, 1.0) * maria, moon_disc * (1.0 - cloud_veil));
 
           gl_FragColor = vec4(clamp(col, 0.02, 1.0), 1.0);
         }
@@ -160,10 +172,10 @@ export class CoastalEnvironment {
 
     const bdir = this.settings ? this.settings.breakDirection : 1.0;
 
-    // Silver moonrise angled ahead-left across the outer bay
-    inkSharedUniforms.u_sun_dir.value.set(-0.44, 0.24, 0.865).normalize();
+    // Silver moonrise angled softly above the right-center twilight horizon
+    inkSharedUniforms.u_sun_dir.value.set(-0.24, 0.22, 0.945).normalize();
     inkSharedUniforms.u_sunset_mix.value = 0.08;
-    inkSharedUniforms.u_haze_color.value.set(0x3a4e66);
+    inkSharedUniforms.u_haze_color.value.set(0x2b4560);
 
     this._buildLayeredMatteHorizon();
     this._buildOffshoreBuoy(bdir);
@@ -194,7 +206,7 @@ export class CoastalEnvironment {
       uniforms: {
         u_map: { value: this._sfMatteTex },
         u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0x3a4e66) },
+        u_haze_color: { value: new THREE.Color(0x2b4560) },
       },
       vertexShader: /* glsl */ `
         varying vec2 v_uv;
@@ -214,14 +226,14 @@ export class CoastalEnvironment {
           vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
           vec3 tex = texture2D(u_map, uv).rgb;
 
-          // Cool twilight coastal mist preserving the silver moonrise & distant headland lights
-          float low_mist = (1.0 - smoothstep(0.40, 0.65, uv.y)) * 0.14;
-          vec3 col = mix(tex, u_haze_color, clamp(0.12 + low_mist, 0.0, 0.34));
+          // Match midnight-blue nautical twilight smoothly into the 360° sky dome
+          float low_mist = (1.0 - smoothstep(0.33, 0.56, uv.y)) * 0.12;
+          vec3 col = mix(tex, u_haze_color, clamp(0.10 + low_mist, 0.0, 0.28));
 
-          float edge_x = smoothstep(0.0, 0.06, v_uv.x) * (1.0 - smoothstep(0.88, 1.0, v_uv.x));
-          // Crop cleanly right at the twilight waterline (v_uv.y ~ 0.41)
-          float edge_bot = smoothstep(0.395, 0.428, v_uv.y);
-          float edge_top = 1.0 - smoothstep(0.76, 0.97, v_uv.y);
+          float edge_x = smoothstep(0.0, 0.14, v_uv.x) * (1.0 - smoothstep(0.84, 1.0, v_uv.x));
+          // Crop cleanly right at the twilight waterline (v_uv.y ~ 0.331) and fade softly above the low clouds
+          float edge_bot = smoothstep(0.320, 0.348, v_uv.y);
+          float edge_top = 1.0 - smoothstep(0.52, 0.76, v_uv.y);
           float alpha = edge_x * edge_bot * edge_top;
 
           if (alpha < 0.005) discard;
@@ -230,7 +242,7 @@ export class CoastalEnvironment {
       `,
     });
     const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 10.6, 0);
+    farMesh.position.set(0, 19.9, 0);
     farMesh.frustumCulled = false;
     farMesh.renderOrder = -3;
     this._horizonGroup.add(farMesh);
