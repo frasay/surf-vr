@@ -144,7 +144,6 @@ uniform vec3 u_jade_color;
 uniform vec3 u_sky_reflect_color;
 uniform vec3 u_sky_zenith_color;
 uniform vec3 u_haze_color;
-uniform float u_break_dir;
 uniform vec2 u_reef_origin;
 uniform float u_reef_slope;
 uniform float u_z_fade_out;
@@ -162,8 +161,8 @@ vec2 rot2(vec2 p, float c, float s) {
 float sample_seabed_depth(vec2 xz) {
   float bx = xz.x * u_break_dir;
   float barCenterX = u_reef_origin.x - 5.0 - (xz.y - u_reef_origin.y) / u_reef_slope;
-  float dBar = bx - barCenterX;
-  float outerBar = exp(-pow(dBar / 18.0, 2.0)) *
+  float dBar = (bx - barCenterX) / 18.0;
+  float outerBar = exp(-(dBar * dBar)) *
     smoothstep(u_reef_origin.y - 24.0, u_reef_origin.y + 12.0, xz.y) *
     (1.0 - smoothstep(u_z_fade_out - 34.0, u_z_fade_out, xz.y));
   float sandRip = 0.25 * sin(xz.x * 0.08 + xz.y * 0.06);
