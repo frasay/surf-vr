@@ -1,0 +1,25 @@
+{
+  "name": "SURF VR — 10-Break WebXR Surfing Anthology",
+  "short_name": "SURF VR",
+  "description": "Free WebXR VR surfing game for Meta Quest, PICO, PCVR, desktop, and tablet. Carve 10 ocean breaks on 10 handcrafted surfboards right in your browser.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f4e7ce",
+  "theme_color": "#1f1510",
+  "categories": ["games", "sports", "entertainment"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

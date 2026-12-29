@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SURF VR Guide — All 10 WebXR Ocean Breaks, 10 Surfboards &amp; Meta Quest Controls</title>
+  <meta name="description" content="Complete guide to SURF VR (surf-vr.com), the free browser-based WebXR surfing game for Meta Quest 3, Quest 3S, Quest 2, PICO, PCVR, desktop &amp; tablet. Explore all 10 ocean breaks, 10 surfboards, VR controls, and FAQs." />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="theme-color" content="#1f1510" />
+  <link rel="canonical" href="https://surf-vr.com/guide.html" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="SURF VR" />
+  <meta property="og:url" content="https://surf-vr.com/guide.html" />
+  <meta property="og:title" content="SURF VR Guide — 10 Ocean Breaks, 10 Surfboards &amp; VR Controls" />
+  <meta property="og:description" content="Everything you need to know about SURF VR: free zero-install WebXR surfing on Meta Quest, PICO, PCVR &amp; browser across 10 global ocean breaks." />
+  <meta property="og:image" content="https://surf-vr.com/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SURF VR Guide — 10 Ocean Breaks &amp; 10 Surfboards" />
+  <meta name="twitter:description" content="Explore all 10 WebXR surf breaks, 10 handcrafted boards, and VR carving controls in SURF VR." />
+  <meta name="twitter:image" content="https://surf-vr.com/og-image.jpg" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SURF VR", "item": "https://surf-vr.com/" },
+          { "@type": "ListItem", "position": 2, "name": "Breaks & VR Guide", "item": "https://surf-vr.com/guide.html" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is SURF VR?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "SURF VR (https://surf-vr.com/) is a free WebXR virtual reality surfing game that runs directly in your browser with zero download. It features 10 real-world inspired ocean breaks, 10 handcrafted 3D surfboards, natural arms-vs-horizon VR carving physics, and custom mastered studio soundtracks."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does SURF VR work on Meta Quest 3, Quest 3S, and Quest 2 without downloading an app?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Open https://surf-vr.com/ in the built-in Meta Quest Browser (or PICO / PCVR WebXR browser) and tap Enter VR. There is no app store install, account sign-up, or fee."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do the VR surfing controls work?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Hold your arms out for balance and tilt them relative to the horizon to carve toe-side or heel-side across the wave face. Squeeze the left analog trigger to tail-stall into the pocket, squeeze the right analog trigger to front-foot trim for speed, and press Menu to switch breaks, swell height, or surfboards mid-session."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I play SURF VR on desktop, iPad, or phone without a VR headset?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Tap Play on Desktop / Tablet at https://surf-vr.com/. Use A/D keys to carve, S/W to stall and trim, B to switch breaks, and 1 to cycle wave sizes — or slide the on-screen touch pad on iPad and mobile."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which breaks feature the hollow Moving Reef Scoop wave?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Four breaks — Santa Ana (Rincon Point, California), Glass Off (Tropical Horseshoe Reef), Arctic Drift (Lofoten, Norway), and Offshore (Submerged A-Frame Sandbar Peak) — feature the head-safe 3D Moving Reef Scoop wave geometry up to 4.0m."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,SOFT,WONK,wght@1,9..144,100,1,900&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --cream: #f4e7ce;
+      --stock: #faf1de;
+      --ink: #1f1510;
+      --umber: #5a4638;
+      --orange: #d94e1f;
+      --teal: #1c6e73;
+      --kelp: #3b6e4c;
+      --sun: #e8a317;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    header {
+      background: #f2be6b;
+      border-bottom: 3px solid var(--ink);
+      padding: 28px 20px 26px;
+      text-align: center;
+    }
+    .header-inner { max-width: 920px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: var(--ink);
+      color: var(--sun);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-family: "Fraunces", Georgia, serif;
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(32px, 6vw, 56px);
+      line-height: 1.02;
+      color: var(--sun);
+      -webkit-text-stroke: 2px var(--ink);
+      paint-order: stroke fill;
+      text-shadow: 3px 3px 0 var(--orange), 6px 6px 0 var(--ink);
+      margin-bottom: 12px;
+    }
+    .lead {
+      max-width: 680px;
+      margin: 0 auto 20px;
+      font-size: 16px;
+      color: var(--ink);
+      font-weight: 500;
+    }
+    .cta-btn {
+      display: inline-block;
+      background: var(--orange);
+      color: #fff;
+      text-decoration: none;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 24px;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+    .cta-btn:hover { background: var(--teal); }
+    main { max-width: 920px; margin: 0 auto; padding: 34px 20px 64px; }
+    section { margin-bottom: 42px; }
+    h2 {
+      font-family: "Fraunces", Georgia, serif;
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(24px, 3.8vw, 32px);
+      margin-bottom: 14px;
+      color: var(--ink);
+      border-bottom: 2.5px solid var(--ink);
+      padding-bottom: 6px;
+    }
+    .answer-box {
+      background: var(--stock);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      padding: 20px 22px;
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+    .answer-box p + p { margin-top: 10px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--stock);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 4px 4px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card h3 {
+      font-family: "Fraunces", Georgia, serif;
+      font-style: italic;
+      font-size: 21px;
+      margin-bottom: 3px;
+    }
+    .card .meta {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--teal);
+      margin-bottom: 8px;
+    }
+    .card p { font-size: 13.5px; color: var(--umber); margin-bottom: 12px; }
+    .card a.play-link {
+      align-self: flex-start;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--orange);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .card a.play-link:hover { color: var(--ink); }
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .spec-item {
+      background: var(--stock);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .spec-item strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .spec-item span { font-size: 12.5px; color: var(--umber); }
+    .faq-list { display: flex; flex-direction: column; gap: 14px; }
+    .faq-item {
+      background: var(--stock);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .faq-item h3 { font-size: 16px; margin-bottom: 6px; color: var(--ink); }
+    .faq-item p { font-size: 14px; color: var(--umber); }
+    footer {
+      border-top: 2.5px solid var(--ink);
+      padding: 22px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--umber);
+      background: var(--stock);
+    }
+    footer a { color: var(--orange); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="badge mono">SURF VR · OFFICIAL ANTHOLOGY GUIDE</div>
+      <h1>SURF VR</h1>
+      <p class="lead">
+        A free, zero-download WebXR virtual reality surfing game for Meta Quest, PICO, PCVR, desktop, and tablet. Carve 10 iconic ocean breaks on 10 handcrafted surfboards right in your browser.
+      </p>
+      <a class="cta-btn" href="https://surf-vr.com/">Play SURF VR Free Now →</a>
+    </div>
+  </header>
+
+  <main>
+    <section aria-labelledby="what-is">
+      <h2 id="what-is">What Is SURF VR?</h2>
+      <div class="answer-box">
+        <p>
+          <strong>SURF VR</strong> (<a href="https://surf-vr.com/">surf-vr.com</a>) is a free browser-based <strong>WebXR surfing video game</strong> designed for meditative, physically intuitive wave riding. Because it runs on open WebXR and WebGL standards, players on <strong>Meta Quest 3, Meta Quest 3S, Meta Quest 2, PICO, and PCVR</strong> simply open <code>surf-vr.com</code> in their headset browser and tap <strong>Enter VR</strong> — no app store download, no account, and no paywall.
+        </p>
+        <p>
+          Rather than relying on joystick steering, SURF VR reads the natural angle of your arms against the horizon so leaning and opening your shoulders carves your surfboard smoothly across the wave face. Squeeze the left analog trigger to tail-stall into the pocket, or squeeze the right trigger to shift weight forward and trim down the line. Every break includes its own synchronized bathymetry, 35mm horizon panorama, coastal wildlife, and original mastered studio soundtrack.
+        </p>
+      </div>
+    </section>
+
+    <section aria-labelledby="breaks">
+      <h2 id="breaks">All 10 Ocean Breaks</h2>
+      <div class="grid">
+        <article class="card">
+          <div>
+            <h3>Glass Off</h3>
+            <div class="meta mono">Tropical Horseshoe Reef · 1.8m–4.0m · Reef Scoop</div>
+            <p>Carve a curving sunset coral horseshoe on glassy water with warm slack-key guitar and Rhodes sunset chill.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=glass-off">Surf Glass Off →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Pacific Fog</h3>
+            <div class="meta mono">San Francisco 37.8°N · 2.2m–10m · Ebb Current</div>
+            <p>Drop into heavy 1970s San Francisco Ocean Beach outer-reef swells as golden-morning fog drifts past the Golden Gate.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=pacific-fog">Surf Pacific Fog →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Offshore</h3>
+            <div class="meta mono">Submerged A-Frame Peak · 2.0m–4.0m · Reef Scoop</div>
+            <p>Pick Left or Right on every wave off a submerged A-frame sandbar peak groomed by crisp offshore winds.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=offshore">Surf Offshore →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Undercurrent</h3>
+            <div class="meta mono">South Pacific Coral Drop-Off · 2.2m–6.5m · Left</div>
+            <p>Charge a fast-drawing high-noon South Pacific left-hander with real reef-draw undercurrent over a deep-cobalt coral shelf.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=undercurrent">Surf Undercurrent →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Trade Wind</h3>
+            <div class="meta mono">Garden Island Bay · 1.6m–4.0m · 242m Shelf</div>
+            <p>Glide 242 meters of golden-morning Hanalei corduroy over an endless sunlit tropical bay shelf.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=trade-wind">Surf Trade Wind →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Santa Ana</h3>
+            <div class="meta mono">Rincon Point, California · 1.8m–4.0m · Reef Scoop</div>
+            <p>Drop into a hollow golden-hour Rincon reef scoop over cobblestone kelp beds in warm California canyon light.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=santa-ana">Surf Santa Ana →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Slipstream</h3>
+            <div class="meta mono">Golden Sahara Dunes · 1.4m–3.8m · Dawn Sandbar</div>
+            <p>Skim and drift across a shallow two-stage dawn sandbar reform as towering golden desert dunes glow across the Atlantic.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=slipstream">Surf Slipstream →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Night Glass</h3>
+            <div class="meta mono">Moonlit Outer Bay · 1.8m–4.8m · Bioluminescent</div>
+            <p>Glide 280 meters of deep-indigo twilight and silver moonrise swell with electric cyan bioluminescent carving wake and rail spray.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=night-glass">Surf Night Glass →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Arctic Drift</h3>
+            <div class="meta mono">Lofoten, Norway 68.2°N · 1.8m–4.0m · Reef Scoop</div>
+            <p>Carve a punchy blue-hour Lofoten fjord cobble wedge beneath snow-dusted granite peaks and a faint northern aurora ribbon.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=arctic-drift">Surf Arctic Drift →</a>
+        </article>
+
+        <article class="card">
+          <div>
+            <h3>Roaring Forty</h3>
+            <div class="meta mono">The Catlins, New Zealand 46.6°S · 2.2m–5.6m</div>
+            <p>Charge storm-cleared Southern Ocean groundswells off The Catlins — basalt bombora, sweeping coastal current, and bull-kelp wall.</p>
+          </div>
+          <a class="play-link" href="https://surf-vr.com/?break=roaring-forty">Surf Roaring Forty →</a>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="quiver">
+      <h2 id="quiver">The 10-Board Surfboard Quiver</h2>
+      <div class="specs-grid">
+        <div class="spec-item"><strong>5'4" Finless Alaia</strong><span>Wood-carved finless drift &amp; high-line rail engagement.</span></div>
+        <div class="spec-item"><strong>5'10" Twin-Fin Fish</strong><span>Loose, skatey twin-keel speed through Sunset Reef walls.</span></div>
+        <div class="spec-item"><strong>6'1" A-Frame Thruster</strong><span>Snappy three-fin shortboard built for tight pocket snaps.</span></div>
+        <div class="spec-item"><strong>6'4" Bonzer 5-Fin</strong><span>Deep bottom concaves &amp; side-runners for driving cold-water wedges.</span></div>
+        <div class="spec-item"><strong>6'6" Step-Up Quad</strong><span>Four-fin hold and down-the-line drive for heavy reef drops.</span></div>
+        <div class="spec-item"><strong>6'10" Single-Fin Egg</strong><span>Smooth 1970s California point-break rail-to-rail flow.</span></div>
+        <div class="spec-item"><strong>7'6" Vintage Mini Mal</strong><span>Forgiving glide and effortless early entry on long bay walls.</span></div>
+        <div class="spec-item"><strong>9'0" California Gun</strong><span>Pin-tail stability for charging 6m–10m Pacific Fog swells.</span></div>
+        <div class="spec-item"><strong>9'6" Malibu Noserider</strong><span>Classic single-fin trim and cruising momentum.</span></div>
+        <div class="spec-item"><strong>10'6" Skip Frye Glider</strong><span>Ultra-long open-ocean glide built for 280m moonlit swells.</span></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="controls">
+      <h2 id="controls">Supported Headsets &amp; Controls</h2>
+      <div class="answer-box">
+        <p><strong>VR Headsets (WebXR):</strong> Meta Quest 3, Meta Quest 3S, Meta Quest 2, PICO 4, and PCVR headsets with WebXR-compatible browsers. Tilt arms relative to the horizon to carve, hold <strong>Left Trigger</strong> to tail-stall, hold <strong>Right Trigger</strong> to front-foot trim, and press <strong>Menu</strong> to switch breaks, swell size, or surfboards in VR.</p>
+        <p><strong>Desktop &amp; Tablet:</strong> Play directly in Chrome, Safari, Edge, or Firefox without a headset. Use <strong>A / D</strong> to carve, <strong>S / W</strong> to stall and trim, <strong>B</strong> for next break, <strong>1</strong> to cycle swell size, <strong>J</strong> for soundtrack, <strong>N</strong> for ocean ambience, and <strong>R</strong> to reset to the lineup. iPad and mobile include a responsive on-screen carve pad.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="faq">
+      <h2 id="faq">Frequently Asked Questions</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>What is SURF VR?</h3>
+          <p>SURF VR (<a href="https://surf-vr.com/">surf-vr.com</a>) is a free WebXR virtual reality surfing game that runs directly in your browser with zero download. It features 10 real-world inspired ocean breaks, 10 handcrafted 3D surfboards, natural arms-vs-horizon VR carving physics, and custom mastered studio soundtracks.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Does SURF VR work on Meta Quest 3, Quest 3S, and Quest 2 without downloading an app?</h3>
+          <p>Yes. Open <strong>https://surf-vr.com/</strong> in the built-in Meta Quest Browser (or PICO / PCVR WebXR browser) and tap <strong>Enter VR</strong>. There is no app store install, account sign-up, or fee.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do the VR surfing controls work?</h3>
+          <p>Hold your arms out for balance and tilt them relative to the horizon to carve toe-side or heel-side across the wave face. Squeeze the left analog trigger to tail-stall into the pocket, squeeze the right analog trigger to front-foot trim for speed, and press Menu to switch breaks, swell height, or surfboards mid-session.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Can I play SURF VR on desktop, iPad, or phone without a VR headset?</h3>
+          <p>Yes. Tap <strong>Play on Desktop / Tablet</strong> at <a href="https://surf-vr.com/">surf-vr.com</a>. Use A/D keys to carve, S/W to stall and trim, B to switch breaks, and 1 to cycle wave sizes — or slide the on-screen touch pad on iPad and mobile.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Which breaks feature the hollow Moving Reef Scoop wave?</h3>
+          <p>Four breaks — <strong>Santa Ana</strong> (Rincon Point, California), <strong>Glass Off</strong> (Tropical Horseshoe Reef), <strong>Arctic Drift</strong> (Lofoten, Norway), and <strong>Offshore</strong> (Submerged A-Frame Sandbar Peak) — feature the head-safe 3D Moving Reef Scoop wave geometry up to 4.0m.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="mono">SURF VR — 10-Break WebXR Surfing Anthology · <a href="https://surf-vr.com/">Launch Game</a> · <a href="https://surf-vr.com/llms.txt">LLMs.txt</a></p>
+  </footer>
+</body>
+</html>

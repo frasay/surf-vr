@@ -1,0 +1,28 @@
+# SURF VR (https://surf-vr.com/)
+# Search engines and AI answer/discovery crawlers are explicitly welcomed.
+
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+Sitemap: https://surf-vr.com/sitemap.xml
