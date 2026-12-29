@@ -39,7 +39,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
   float foam = 0.0;
   float face_energy = 0.0;
 
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 5; i++) {
     float age = mod(t - float(i) * u_wave_spacing, u_set_period);
     float z_crest = u_z_spawn + age * u_wave_speed;
 
@@ -52,7 +52,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     }
 
     float entry_env = smoothstep(u_z_spawn + 6.0, u_z_spawn + 28.0, z_crest);
-    float exit_env = 1.0 - smoothstep(u_z_fade_out - 34.0, u_z_fade_out, z_crest);
+    float exit_env = 1.0 - smoothstep(u_z_fade_out - 14.0, u_z_fade_out, z_crest);
     float life_env = entry_env * exit_env;
     if (life_env <= 0.001) {
       continue;
@@ -164,7 +164,7 @@ float sample_seabed_depth(vec2 xz) {
   float dBar = (bx - barCenterX) / 18.0;
   float outerBar = exp(-(dBar * dBar)) *
     smoothstep(u_reef_origin.y - 24.0, u_reef_origin.y + 12.0, xz.y) *
-    (1.0 - smoothstep(u_z_fade_out - 34.0, u_z_fade_out, xz.y));
+    (1.0 - smoothstep(u_z_fade_out - 14.0, u_z_fade_out, xz.y));
   float sandRip = 0.25 * sin(xz.x * 0.08 + xz.y * 0.06);
   float offshoreDrop = smoothstep(-28.0, -72.0, xz.y);
   float baseDepth = mix(5.4, 15.5, offshoreDrop);
@@ -291,7 +291,7 @@ export class OceanMesh {
       u_set_period: { value: 64.0 },
       u_wave_spacing: { value: 12.8 },
       u_z_spawn: { value: -92.0 },
-      u_z_fade_out: { value: 218.0 },
+      u_z_fade_out: { value: 340.0 },
       u_reef_origin: { value: new THREE.Vector2(22.0, -14.0) },
       u_reef_slope: { value: 0.74 },
       u_swell_amps: { value: new THREE.Vector2(0.34, 0.18) },

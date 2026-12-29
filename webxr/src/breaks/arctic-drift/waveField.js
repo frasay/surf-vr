@@ -33,10 +33,10 @@ export class WaveField {
 
     this.baseWaveHeight = 2.60;
     this.waveSpeed = 6.05;
-    this.setPeriod = 64.0;
-    this.waveSpacing = 13.4;
+    this.setPeriod = 68.5;
+    this.waveSpacing = 17.12;
     this.zSpawn = -86.0;
-    this.zFadeOut = 228.0;
+    this.zFadeOut = 300.0;
 
     this.reefOriginX = 22.0;
     this.reefOriginZ = -14.0;
@@ -150,7 +150,7 @@ export class WaveField {
       if (u < -68.0 || u > 58.0) continue;
 
       const entryEnv = smoothstep(this.zSpawn + 6.0, this.zSpawn + 24.0, zCrest);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 34.0, this.zFadeOut, zCrest);
+      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);
       const lifeEnv = entryEnv * exitEnv;
       if (lifeEnv <= 0.001) continue;
 
@@ -239,7 +239,7 @@ export class WaveField {
       if (zCrest < -30.0 || zCrest > this.zFadeOut - 8.0) continue;
       const { dz, bxPeel } = this._fjordWedgeState(zCrest);
       const shoal = smoothstep(-34.0, 12.0, dz);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 34.0, this.zFadeOut, zCrest);
+      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);
       const env = shoal * exitEnv;
       if (env > 0.14) {
         points.push({ x: bxPeel * bdir, z: zCrest, height: effHeight * env, env });

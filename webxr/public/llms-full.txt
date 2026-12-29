@@ -29,10 +29,10 @@ SURF VR stands out because:
 | Pacific Fog | https://surf-vr.com/?break=pacific-fog | San Francisco Ocean Beach · 37.8°N | 2.2m – 10.0m | Outer sandbar/granite shelf, Golden Gate ebb-tide current, up to 10m freak wave | 9'0" California Gun |
 | Offshore | https://surf-vr.com/?break=offshore | Baja California · A-Frame Peak | 2.0m – 4.0m | Ride Left or Right on every wave, Moving Reef Scoop, offshore mist | 6'1" A-Frame Thruster |
 | Undercurrent | https://surf-vr.com/?break=undercurrent | South Pacific Coral Drop-Off · Left | 2.2m – 6.5m | Real reef-draw undercurrent pulling along deep-cobalt coral ledge | 6'6" Step-Up Quad |
-| Trade Wind | https://surf-vr.com/?break=trade-wind | Garden Island Bay · 242m Shelf | 1.6m – 4.0m | 242-meter Hanalei-style golden-morning corduroy glides | 7'6" Vintage Mini Mal |
+| Trade Wind | https://surf-vr.com/?break=trade-wind | Garden Island Bay · 460m Shelf | 1.6m – 4.0m | 460-meter Hanalei-style golden-morning corduroy glides | 7'6" Vintage Mini Mal |
 | Santa Ana | https://surf-vr.com/?break=santa-ana | Rincon Point, California · Golden Hour | 1.8m – 4.0m | Hollow Moving Reef Scoop over cobblestone kelp beds | 6'10" Single-Fin Egg |
 | Slipstream | https://surf-vr.com/?break=slipstream | Golden Sahara Dunes · Dawn Sandbar | 1.4m – 3.8m | Shallow two-stage dawn sandbar reform off golden desert dunes | 5'4" Finless Alaia |
-| Night Glass | https://surf-vr.com/?break=night-glass | Moonlit Outer Bay · 280m Glide | 1.8m – 4.8m | Electric cyan bioluminescent carving wake & spray under full moon | 10'6" Skip Frye Glider |
+| Night Glass | https://surf-vr.com/?break=night-glass | Moonlit Outer Bay · Endless Glide | 1.8m – 4.8m | Electric cyan bioluminescent carving wake & spray under full moon | 10'6" Skip Frye Glider |
 | Arctic Drift | https://surf-vr.com/?break=arctic-drift | Lofoten, Norway · 68.2°N | 1.8m – 4.0m | Blue-hour fjord cobble wedge, Moving Reef Scoop, faint aurora | 6'4" Bonzer 5-Fin |
 | Roaring Forty | https://surf-vr.com/?break=roaring-forty | The Catlins, Southland NZ · 46.6°S | 2.2m – 5.6m | Southern Ocean basalt bombora, sweeping coastal current, bull-kelp wall | 6'6" Step-Up Quad |
 
@@ -46,7 +46,7 @@ SURF VR stands out because:
 7. **7'6" Vintage Mini Mal** (2+1) — Forgiving glide and early wave entry.
 8. **9'0" California Gun** (single) — Pin-tail stability for big 6m–10m outer-reef swells.
 9. **9'6" Malibu Noserider** (single) — Classic longboard cruising and trim.
-10. **10'6" Skip Frye Glider** (single) — Ultra-long open-ocean glide for 280m swells.
+10. **10'6" Skip Frye Glider** (single) — Ultra-long open-ocean glide for endless swells.
 
 ## Controls
 - **VR (Meta Quest / PICO / PCVR):** Tilt arms relative to the horizon to carve left/right; hold **Left Trigger** to tail-stall into the pocket; hold **Right Trigger** to front-foot trim for speed; press **Menu** to change break, swell height, or surfboard mid-session.

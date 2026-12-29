@@ -34,7 +34,8 @@ export class WaveField {
     this.setPeriod = 72.0;
     this.waveSpacing = 14.8;
     this.zSpawn = -92.0;
-    this.zFadeOut = 280.0; // Longest, most meditative outer-bay glider run in SURF VR!
+    this.zFadeOut = 99999.0; // Endless moonlit outer-bay glider run!
+    this.endless = true;
 
     this.reefOriginX = 24.0;
     this.reefOriginZ = -16.0;
@@ -122,52 +123,58 @@ export class WaveField {
     let foam = 0.0;
     let faceEnergy = 0.0;
 
-    for (let i = 0; i < NUM_SET_WAVES; i++) {
-      const age = posMod(t - i * this.waveSpacing, this.setPeriod);
-      const zCrest = this.zSpawn + age * this.waveSpeed;
+    const lambdaZ = this.waveSpeed * this.waveSpacing;
+    const kBase = Math.floor((worldZ - t * this.waveSpeed) / lambdaZ + 0.5);
+
+    for (let dk = -1; dk <= 1; dk++) {
+      const k = kBase + dk;
+      const fi = posMod(k, 4.0);
+      const zCrest = k * lambdaZ + t * this.waveSpeed;
 
       const bxPeel = (this.reefOriginX - 5.0) - (zCrest - this.reefOriginZ) / this.reefSlope;
-      const crestWobble = Math.sin(bx * 0.042 - t * 0.30 + i * 1.8) * 0.60;
+      const crestWobble = Math.sin(bx * 0.042 - t * 0.30 + fi * 1.8) * 0.60;
       const wrapOffset = clamp((bx - (bxPeel - 5.0)) * 0.040, -4.5, 4.5) + crestWobble;
       const localZCrest = zCrest - wrapOffset;
       const u = worldZ - localZCrest;
 
       if (u < -72.0 || u > 64.0) continue;
 
-      const entryEnv = smoothstep(this.zSpawn + 6.0, this.zSpawn + 26.0, zCrest);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 40.0, this.zFadeOut, zCrest);
-      const lifeEnv = entryEnv * exitEnv;
-      if (lifeEnv <= 0.001) continue;
-
-      const shoal = smoothstep(-38.0, 12.0, zCrest - this.reefOriginZ);
+      const lifeEnv = 1.0;
+      const shoal = 1.0;
       const p = bx - bxPeel;
       const crestSpill = smoothstep(-3.0, 8.2, p) * shoal;
-      const pocket = Math.exp(-Math.pow((p + 5.0) / (16.5 * sizeStretch), 2.0)) * shoal;
+      const pNorm = (p + 5.0) / (16.5 * sizeStretch);
+      const pocket = Math.exp(-(pNorm * pNorm)) * shoal;
       const shoulderEnv = smoothstep(-148.0, -18.0, p);
 
-      const sectionPulse = 1.0 + 0.07 * Math.sin(bx * 0.075 - t * 0.45 + i * 2.1) * shoal;
+      const sectionPulse = 1.0 + 0.07 * Math.sin(bx * 0.075 - t * 0.45 + fi * 2.1) * shoal;
       let lineAmp = lerp(0.56, 1.0, shoulderEnv) * sectionPulse;
       lineAmp += 0.16 * pocket;
       lineAmp = lerp(lineAmp, 0.84, crestSpill * 0.58);
-      const waveAmp = effHeight * lerp(0.54, 1.0, shoal) * lineAmp * lifeEnv;
+      const waveAmp = effHeight * lineAmp * lifeEnv;
 
       // Wide, velvety rolling glider wall
-      let wFront = (lerp(11.0, 7.4, shoal) * sizeStretch) / steep;
+      let wFront = (7.4 * sizeStretch) / steep;
       wFront = lerp(wFront, (6.8 * sizeStretch) / steep, pocket * 0.48);
       const wBack = 16.2 * sizeStretch;
       const width = lerp(wBack, wFront, smoothstep(-3.6, 3.6, u));
 
-      const crestBell = Math.exp(-Math.pow(u / width, 2.0));
+      const uNorm = u / width;
+      const crestBell = Math.exp(-(uNorm * uNorm));
       const troughDepth = 0.18 * clamp(steep, 0.92, 1.32);
-      const trough = -troughDepth * shoal * Math.exp(-Math.pow((u - 1.50 * wFront) / (0.98 * wFront), 2.0));
-      const peakLift = (0.09 * steep) * pocket * Math.exp(-Math.pow((u - 0.26 * sizeStretch) / (2.3 * sizeStretch / steep), 2.0));
+      const tNorm = (u - 1.50 * wFront) / (0.98 * wFront);
+      const trough = -troughDepth * shoal * Math.exp(-(tNorm * tNorm));
+      const pkNorm = (u - 0.26 * sizeStretch) / (2.3 * sizeStretch / steep);
+      const peakLift = (0.09 * steep) * pocket * Math.exp(-(pkNorm * pkNorm));
 
       h += waveAmp * (crestBell + trough + peakLift);
 
       const foamWidth = (1.44 * sizeStretch) / Math.sqrt(steep);
-      const topBand = Math.exp(-Math.pow((u - 0.40 * sizeStretch / steep) / foamWidth, 2.0));
+      const tbNorm = (u - 0.40 * sizeStretch / steep) / foamWidth;
+      const topBand = Math.exp(-(tbNorm * tbNorm));
       const spillFoam = smoothstep(-5.2, 2.2, p) * (1.0 - smoothstep(14.0, 38.0, p)) * topBand * shoal * 0.80;
-      const trailLace = crestSpill * Math.exp(-Math.pow((u - 1.12 * sizeStretch / steep) / (foamWidth * 1.30), 2.0)) * 0.38;
+      const tlNorm = (u - 1.12 * sizeStretch / steep) / (foamWidth * 1.30);
+      const trailLace = crestSpill * Math.exp(-(tlNorm * tlNorm)) * 0.38;
       foam = Math.max(foam, Math.max(spillFoam, trailLace) * lifeEnv);
 
       const onFrontFace = smoothstep(-1.2, 1.9, u) * (1.0 - smoothstep(wFront * 1.16, wFront * 1.96, u));
@@ -209,10 +216,11 @@ export class WaveField {
 
   getActivePeelPoints(t = this.simTime) {
     const pts = [];
-    for (let i = 0; i < NUM_SET_WAVES; i++) {
-      const age = posMod(t - i * this.waveSpacing, this.setPeriod);
-      const zCrest = this.zSpawn + age * this.waveSpeed;
-      if (zCrest < this.reefOriginZ - 8.0 || zCrest > this.zFadeOut - 18.0) continue;
+    const lambdaZ = this.waveSpeed * this.waveSpacing;
+    const kBase = Math.floor((this.reefOriginZ + 40.0 - t * this.waveSpeed) / lambdaZ + 0.5);
+    for (let dk = -1; dk <= 2; dk++) {
+      const zCrest = (kBase + dk) * lambdaZ + t * this.waveSpeed;
+      if (zCrest < this.reefOriginZ - 20.0 || zCrest > this.reefOriginZ + 220.0) continue;
       const bxPeel = (this.reefOriginX - 5.0) - (zCrest - this.reefOriginZ) / this.reefSlope;
       const wx = bxPeel * this.breakDirection;
       const wy = this.sampleHeight(wx, zCrest, t);
@@ -230,14 +238,9 @@ export class WaveField {
   }
 
   getNextWaveEtaAtLineup() {
-    let bestEta = this.setPeriod;
-    const targetAge = (this.reefOriginZ - this.zSpawn) / this.waveSpeed;
-    for (let i = 0; i < NUM_SET_WAVES; i++) {
-      const age = posMod(this.simTime - i * this.waveSpacing, this.setPeriod);
-      const deltaAge = posMod(targetAge - age, this.setPeriod);
-      if (deltaAge < bestEta) bestEta = deltaAge;
-    }
-    return bestEta;
+    const lambdaZ = this.waveSpeed * this.waveSpacing;
+    const dist = posMod(this.reefOriginZ - this.simTime * this.waveSpeed, lambdaZ);
+    return dist / this.waveSpeed;
   }
 
   getLineupSpawnPosition() {

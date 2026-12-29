@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const NUM_SET_WAVES = 4;
+export const NUM_SET_WAVES = 6;
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
@@ -31,10 +31,10 @@ export class WaveField {
     this.settings = settings;
     this.baseWaveHeight = 2.40;
     this.waveSpeed = 5.9;
-    this.setPeriod = 66.0;
-    this.waveSpacing = 13.6;
+    this.setPeriod = 97.5;
+    this.waveSpacing = 16.25;
     this.zSpawn = -88.0;
-    this.zFadeOut = 242.0; // Longest, most flowing ride in the collection!
+    this.zFadeOut = 460.0; // Longest, most flowing ride in the collection!
 
     this.reefOriginX = 24.0;
     this.reefOriginZ = -14.0;
@@ -140,7 +140,7 @@ export class WaveField {
       if (u < -68.0 || u > 58.0) continue;
 
       const entryEnv = smoothstep(this.zSpawn + 6.0, this.zSpawn + 24.0, zCrest);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 36.0, this.zFadeOut, zCrest);
+      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);
       const lifeEnv = entryEnv * exitEnv;
       if (lifeEnv <= 0.001) continue;
 

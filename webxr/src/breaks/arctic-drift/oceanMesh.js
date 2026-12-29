@@ -61,7 +61,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     if (u < -68.0 || u > 58.0) continue;
 
     float entry_env = smoothstep(u_z_spawn + 6.0, u_z_spawn + 24.0, z_crest);
-    float exit_env = 1.0 - smoothstep(u_z_fade_out - 34.0, u_z_fade_out, z_crest);
+    float exit_env = 1.0 - smoothstep(u_z_fade_out - 14.0, u_z_fade_out, z_crest);
     float life_env = entry_env * exit_env;
     if (life_env <= 0.001) continue;
 
@@ -309,7 +309,7 @@ export class OceanMesh {
       u_set_period: { value: 15.0 },
       u_wave_spacing: { value: 88.5 },
       u_z_spawn: { value: -76.0 },
-      u_z_fade_out: { value: 228.0 },
+      u_z_fade_out: { value: 300.0 },
       u_reef_origin: { value: new THREE.Vector2(18.0, -18.0) },
       u_reef_slope: { value: 0.76 },
       u_swell_amps: { value: new THREE.Vector3(0.14, 0.08, 0.055) },

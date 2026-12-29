@@ -32,10 +32,10 @@ export class WaveField {
     this.settings = settings;
     this.baseWaveHeight = 2.20;
     this.waveSpeed = 5.85;
-    this.setPeriod = 64.0;
-    this.waveSpacing = 13.2;
+    this.setPeriod = 74.0;
+    this.waveSpacing = 18.50;
     this.zSpawn = -86.0;
-    this.zFadeOut = 236.0;
+    this.zFadeOut = 320.0;
 
     this.reefOriginX = 24.0;
     this.reefOriginZ = -14.0;
@@ -149,7 +149,7 @@ export class WaveField {
       if (u < -66.0 || u > 56.0) continue;
 
       const entryEnv = smoothstep(this.zSpawn + 6.0, this.zSpawn + 24.0, zCrest);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 34.0, this.zFadeOut, zCrest);
+      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);
       const lifeEnv = entryEnv * exitEnv;
       if (lifeEnv <= 0.001) continue;
 

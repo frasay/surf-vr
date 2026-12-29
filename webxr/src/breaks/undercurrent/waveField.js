@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const NUM_SET_WAVES = 4;
+export const NUM_SET_WAVES = 5;
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
@@ -31,10 +31,10 @@ export class WaveField {
     this.settings = settings;
     this.baseWaveHeight = 2.82;
     this.waveSpeed = 6.35;
-    this.setPeriod = 60.0;
-    this.waveSpacing = 12.6;
+    this.setPeriod = 75.0;
+    this.waveSpacing = 15.00;
     this.zSpawn = -88.0;
-    this.zFadeOut = 218.0;
+    this.zFadeOut = 360.0;
 
     this.reefOriginX = 24.0;
     this.reefOriginZ = -14.0;
@@ -141,7 +141,7 @@ export class WaveField {
       if (u < -68.0 || u > 58.0) continue;
 
       const entryEnv = smoothstep(this.zSpawn + 6.0, this.zSpawn + 24.0, zCrest);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 32.0, this.zFadeOut, zCrest);
+      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);
       const lifeEnv = entryEnv * exitEnv;
       if (lifeEnv <= 0.001) continue;
 
@@ -202,7 +202,7 @@ export class WaveField {
     const onLedge = 1.0 - smoothstep(1.4, 6.2, depth);
     const onDropOff = smoothstep(5.5, 13.0, depth);
     const activeZone = smoothstep(this.reefOriginZ - 26.0, this.reefOriginZ + 8.0, worldZ) *
-      (1.0 - smoothstep(this.zFadeOut - 28.0, this.zFadeOut, worldZ));
+      (1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, worldZ));
     const vx = -this.breakDirection * onLedge * 2.15 * activeZone;
     const vz = -onDropOff * 0.55 * activeZone;
     return { vx, vz, depth };

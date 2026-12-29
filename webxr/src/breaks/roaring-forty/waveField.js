@@ -17,7 +17,7 @@ function posMod(a, m) {
   return ((a % m) + m) % m;
 }
 
-export const NUM_SET_WAVES = 4;
+export const NUM_SET_WAVES = 5;
 
 /**
  * Roaring Forty — The Catlins Coast, Southland NZ (46.6°S):
@@ -34,10 +34,10 @@ export class WaveField {
 
     this.baseWaveHeight = 3.10;
     this.waveSpeed = 6.20;
-    this.setPeriod = 66.0;
-    this.waveSpacing = 13.8;
+    this.setPeriod = 80.0;
+    this.waveSpacing = 16.00;
     this.zSpawn = -88.0;
-    this.zFadeOut = 248.0;
+    this.zFadeOut = 380.0;
 
     this.reefOriginX = 24.0;
     this.reefOriginZ = -14.0;
@@ -164,7 +164,7 @@ export class WaveField {
       if (u < -72.0 || u > 62.0) continue;
 
       const entryEnv = smoothstep(this.zSpawn + 6.0, this.zSpawn + 24.0, zCrest);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 36.0, this.zFadeOut, zCrest);
+      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);
       const lifeEnv = entryEnv * exitEnv;
       if (lifeEnv <= 0.001) continue;
 
@@ -259,7 +259,7 @@ export class WaveField {
       if (zCrest < -30.0 || zCrest > this.zFadeOut - 8.0) continue;
       const { dz, bxPeel } = this._catlinsFloorState(zCrest);
       const shoal = smoothstep(-34.0, 12.0, dz);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 36.0, this.zFadeOut, zCrest);
+      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);
       const env = shoal * exitEnv;
       if (env > 0.14) {
         points.push({ x: bxPeel * bdir, z: zCrest, height: effHeight * env, env });

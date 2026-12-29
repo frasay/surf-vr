@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-export const NUM_SET_WAVES = 4;
+export const NUM_SET_WAVES = 5;
 
 function clamp(v, lo, hi) {
   return Math.max(lo, Math.min(hi, v));
@@ -33,10 +33,10 @@ export class WaveField {
     this.settings = settings;
     this.baseWaveHeight = 2.85;
     this.waveSpeed = 5.6;
-    this.setPeriod = 64.0;
-    this.waveSpacing = 12.8;
+    this.setPeriod = 82.0;
+    this.waveSpacing = 16.40;
     this.zSpawn = -92.0;
-    this.zFadeOut = 218.0;
+    this.zFadeOut = 340.0;
 
     this.reefOriginX = 22.0;
     this.reefOriginZ = -14.0;
@@ -126,7 +126,7 @@ export class WaveField {
       if (u < -72.0 || u > 62.0) continue;
 
       const entryEnv = smoothstep(this.zSpawn + 6.0, this.zSpawn + 28.0, zCrest);
-      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 34.0, this.zFadeOut, zCrest);
+      const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);
       const lifeEnv = entryEnv * exitEnv;
       if (lifeEnv <= 0.001) continue;
 
@@ -187,7 +187,7 @@ export class WaveField {
     const dBar = bx - barCenterX;
     const outerBar = Math.exp(-Math.pow(dBar / 18.0, 2.0)) *
       smoothstep(this.reefOriginZ - 24.0, this.reefOriginZ + 12.0, worldZ) *
-      (1.0 - smoothstep(this.zFadeOut - 34.0, this.zFadeOut, worldZ));
+      (1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, worldZ));
     const sandRip = 0.25 * Math.sin(worldX * 0.08 + worldZ * 0.06);
     const offshoreDrop = smoothstep(-28.0, -72.0, worldZ);
     const baseDepth = lerp(5.4, 15.5, offshoreDrop);
@@ -201,7 +201,7 @@ export class WaveField {
     const depth = this.sampleReefDepth(worldX, worldZ);
     const overBar = 1.0 - smoothstep(2.0, 7.5, depth);
     const activeZone = smoothstep(this.reefOriginZ - 24.0, this.reefOriginZ + 10.0, worldZ) *
-      (1.0 - smoothstep(this.zFadeOut - 30.0, this.zFadeOut, worldZ));
+      (1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, worldZ));
     const vx = -this.breakDirection * (0.65 + overBar * 0.85) * activeZone;
     const vz = -0.42 * overBar * activeZone;
     return { vx, vz, depth };
