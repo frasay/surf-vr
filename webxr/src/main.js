@@ -6,6 +6,7 @@ import { XRSupRig } from './xrRig.js';
 import { BoardHud } from './boardHud.js';
 import { CoastalAudio } from './coastalAudio.js';
 import { FishJumper } from './fishJump.js';
+import { CoastalLife } from './coastalLife.js';
 import { initQuiverSelector } from './quiverUi.js';
 import { inkSharedUniforms } from './inkMaterial.js';
 import { initAnalytics, trackEvent } from './analytics.js';
@@ -26,17 +27,19 @@ renderer.xr.enabled = true;
 renderer.xr.setReferenceSpaceType('local-floor');
 document.body.appendChild(renderer.domElement);
 
-// Shared persistent player entities (board, HUD, XR rig, audio, lineup fish jumper)
+// Shared persistent player entities (board, HUD, XR rig, audio, lineup fish & coastal life)
 const supBoard = new SupBoard(null, null, settings);
 const boardHud = new BoardHud(supBoard, settings);
 const xrRig = new XRSupRig(renderer, camera, supBoard, boardHud, settings);
 const coastalAudio = new CoastalAudio(settings.getBreakSpec().trackUrl);
 const fishJumper = new FishJumper(settings);
+const coastalLife = new CoastalLife(settings);
 
 scene.add(supBoard.group);
 scene.add(boardHud.group);
 scene.add(xrRig.originGroup);
 scene.add(fishJumper.group);
+scene.add(coastalLife.group);
 
 // Active lazy-loaded break world references
 let waveField = null;
@@ -186,7 +189,7 @@ function applyVinylSleeveTheme(brk) {
   root.setProperty('--break-sun', brk.colors.sun);
   root.setProperty('--break-sky', brk.colors.sky);
 
-  document.title = `${brk.name} — VR SURF | 10-Break WebXR Surfing Anthology`;
+  document.title = `${brk.name} — SURF VR | 10-Break WebXR Surfing Anthology`;
 
   const elTitle = document.getElementById('break-title');
   const elRegion = document.getElementById('break-region');
@@ -559,6 +562,7 @@ renderer.setAnimationLoop((nowMs) => {
     coastalEnv.update(waveField.simTime, supBoard.position);
     oceanMesh.update(frameDt, supBoard.position);
     fishJumper.update(frameDt, waveField, supBoard, coastalAudio);
+    coastalLife.update(frameDt, waveField, supBoard);
     boardHud.update(frameDt);
     coastalAudio.update(frameDt, supBoard.velocity.length(), supBoard.isRidingWave);
   }
