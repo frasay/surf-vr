@@ -8,13 +8,13 @@ import * as THREE from 'three';
  * - Zero close-up clutter — preserves the chilled, meditative ocean vibe.
  */
 const VESSEL_SPECS = {
-  freighter:       { url: './ship-freighter.png',       width: 36.0, height: 9.3,  hazeMix: 0.42, speed: 0.0016 },
-  yacht:           { url: './ship-yacht.png',           width: 10.5, height: 12.6, hazeMix: 0.30, speed: 0.0024 },
-  cutter:          { url: './ship-cutter.png',          width: 13.7, height: 13.0, hazeMix: 0.30, speed: 0.0023 },
-  yawl:            { url: './ship-yawl.png',            width: 16.6, height: 13.0, hazeMix: 0.28, speed: 0.0022 },
-  'trailer-sailer':{ url: './ship-trailer-sailer.png',  width: 8.8,  height: 10.5, hazeMix: 0.26, speed: 0.0027 },
-  trawler:         { url: './ship-trawler.png',         width: 19.9, height: 7.0,  hazeMix: 0.38, speed: 0.0018 },
-  'fishing-launch':{ url: './ship-fishing-launch.png',  width: 16.4, height: 6.8,  hazeMix: 0.36, speed: 0.0020 },
+  freighter:       { url: './ship-freighter.png',       width: 36.0, height: 9.3,  hazeMix: 0.42, speed: 0.0016, facing: -1 },
+  yacht:           { url: './ship-yacht.png',           width: 10.5, height: 12.6, hazeMix: 0.30, speed: 0.0024, facing:  1 },
+  cutter:          { url: './ship-cutter.png',          width: 13.7, height: 13.0, hazeMix: 0.30, speed: 0.0023, facing:  1 },
+  yawl:            { url: './ship-yawl.png',            width: 16.6, height: 13.0, hazeMix: 0.28, speed: 0.0022, facing: -1 },
+  'trailer-sailer':{ url: './ship-trailer-sailer.png',  width: 8.8,  height: 10.5, hazeMix: 0.26, speed: 0.0027, facing: -1 },
+  trawler:         { url: './ship-trawler.png',         width: 19.9, height: 7.0,  hazeMix: 0.38, speed: 0.0018, facing: -1 },
+  'fishing-launch':{ url: './ship-fishing-launch.png',  width: 16.4, height: 6.8,  hazeMix: 0.36, speed: 0.0020, facing:  1 },
 };
 
 const BREAK_VESSEL = {
@@ -146,8 +146,9 @@ export class CoastalLife {
     const spec = VESSEL_SPECS[this._activeVesselKey];
     if (!mesh || !spec) return;
 
-    this._shipAngle += delta * spec.speed;
+    this._shipAngle += delta * spec.speed * (spec.facing || 1);
     if (this._shipAngle > -0.22) this._shipAngle = -1.16;
+    if (this._shipAngle < -1.16) this._shipAngle = -0.22;
     this._bobPhase += delta * 0.65;
 
     const dist = 290.0;
