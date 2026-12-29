@@ -62,7 +62,7 @@ export const BREAKS = [
   {
     id: 'offshore',
     name: 'Offshore',
-    region: 'Submerged A-Frame Sandbar Peak',
+    region: 'Baja California · A-Frame Peak',
     tagline: 'Pick Left or Right on every wave off a submerged A-frame sandbar peak groomed by crisp offshore winds.',
     defaultBoardId: 'thruster-61',
     defaultBreakDirection: 1.0,
