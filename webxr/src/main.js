@@ -186,7 +186,7 @@ function applyVinylSleeveTheme(brk) {
   root.setProperty('--break-sun', brk.colors.sun);
   root.setProperty('--break-sky', brk.colors.sky);
 
-  document.title = `${brk.name} — SURF VR | 10-Break WebXR Surfing Anthology`;
+  document.title = `${brk.name} — VR SURF | 10-Break WebXR Surfing Anthology`;
 
   const elTitle = document.getElementById('break-title');
   const elRegion = document.getElementById('break-region');

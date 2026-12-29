@@ -81,20 +81,48 @@
       transition: background-color 0.35s var(--ease);
     }
     .cel-banner svg { width: 100%; height: 100%; display: block; }
-    .sleeve-edition {
+    .brand-seal {
       position: absolute;
-      top: 10px;
+      top: 9px;
       left: 12px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
       background: var(--stock);
       color: var(--ink);
-      border: 2px solid var(--ink);
-      border-radius: 999px;
-      padding: 3px 10px;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 0.96;
+      transform: rotate(-7deg);
+      user-select: none;
+      z-index: 2;
+    }
+    .brand-seal::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      border: 1.5px solid var(--break-primary);
+      pointer-events: none;
+    }
+    .brand-seal-vr {
       font-size: 10px;
       font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      box-shadow: 2px 2px 0 var(--ink);
+      letter-spacing: 0.16em;
+      padding-left: 0.16em;
+      color: var(--break-primary);
+    }
+    .brand-seal-surf {
+      font-family: "Fraunces", "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
     }
     .sleeve-board {
       position: absolute;
@@ -577,6 +605,10 @@
   <div id="overlay">
     <div class="vinyl-jacket">
       <div class="cel-banner" id="cel-banner">
+        <div class="brand-seal" aria-label="VR SURF">
+          <span class="brand-seal-vr mono">VR</span>
+          <span class="brand-seal-surf">SURF</span>
+        </div>
         <button class="sleeve-board mono" id="sleeve-board" type="button" title="Open Board Quiver">5'10" Twin-Fin Fish ▾</button>
         <svg viewBox="0 0 640 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <rect id="svg-sky" width="640" height="140" fill="#f2be6b"/>
@@ -606,7 +638,7 @@
           <div class="stripes" id="stamp-stripes-l">
             <i style="background:#d94e1f"></i><i style="background:#e8a317"></i><i style="background:#1c6e73"></i>
           </div>
-          <span>SURF VR · 10 BREAKS</span>
+          <span>VR SURF · 10 BREAKS</span>
           <div class="stripes" id="stamp-stripes-r">
             <i style="background:#1c6e73"></i><i style="background:#e8a317"></i><i style="background:#d94e1f"></i>
           </div>

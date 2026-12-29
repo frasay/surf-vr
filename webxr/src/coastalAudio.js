@@ -190,22 +190,26 @@ export class CoastalAudio {
     if (!this._ctx || !this._masterGain || !this._enabled) return;
     const now = this._ctx.currentTime;
 
-    // Gentle random left/right stereo pan so the gull sounds miles across the bay
-    const pan = (Math.random() < 0.5 ? -1 : 1) * (0.30 + Math.random() * 0.45);
-    const dest = this._ctx.createStereoPanner
-      ? (() => {
-          const p = this._ctx.createStereoPanner();
-          p.pan.value = pan;
-          p.connect(this._masterGain);
-          return p;
-        })()
-      : this._masterGain;
+    // 38% chance of a closer fly-by gull (louder, brighter, gentle stereo glide across the headset)
+    const isClose = Math.random() < 0.38;
+    const panDir = Math.random() < 0.5 ? -1 : 1;
+    const panStart = panDir * (isClose ? 0.55 : (0.30 + Math.random() * 0.45));
+    let dest = this._masterGain;
+    if (this._ctx.createStereoPanner) {
+      const p = this._ctx.createStereoPanner();
+      p.pan.setValueAtTime(panStart, now);
+      if (isClose) {
+        p.pan.linearRampToValueAtTime(-panDir * 0.35, now + 1.15);
+      }
+      p.connect(this._masterGain);
+      dest = p;
+    }
 
-    // Air-distance low-pass warmth so it stays soft & seafaring (never harsh/squawky in Quest)
+    // Warm coastal air filter (brighter when close, softer when distant across the bay)
     const lp = this._ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.value = 1850;
-    lp.Q.value = 0.8;
+    lp.frequency.value = isClose ? 3200 : 2300;
+    lp.Q.value = 0.7;
     lp.connect(dest);
 
     const emitNote = (startOffset, baseFreq, peakFreq, endFreq, dur, amp) => {
@@ -216,24 +220,24 @@ export class CoastalAudio {
       const bp = this._ctx.createBiquadFilter();
       const g = this._ctx.createGain();
 
-      osc.type = 'triangle';
+      osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(baseFreq, t0);
-      osc.frequency.exponentialRampToValueAtTime(peakFreq, t0 + dur * 0.34);
+      osc.frequency.exponentialRampToValueAtTime(peakFreq, t0 + dur * 0.32);
       osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
 
-      // Subtle natural vocal vibrato
+      // Subtle natural gull vocal warble
       vib.type = 'sine';
-      vib.frequency.value = 24 + Math.random() * 8;
-      vibGain.gain.value = 18;
+      vib.frequency.value = 26 + Math.random() * 8;
+      vibGain.gain.value = 24;
       vib.connect(vibGain);
       vibGain.connect(osc.frequency);
 
       bp.type = 'bandpass';
-      bp.frequency.value = (peakFreq + endFreq) * 0.52;
-      bp.Q.value = 2.4;
+      bp.frequency.value = (peakFreq + endFreq) * 0.54;
+      bp.Q.value = 1.65;
 
       g.gain.setValueAtTime(0.0001, t0);
-      g.gain.linearRampToValueAtTime(amp, t0 + dur * 0.22);
+      g.gain.linearRampToValueAtTime(amp, t0 + dur * 0.20);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
 
       osc.connect(bp);
@@ -242,18 +246,18 @@ export class CoastalAudio {
 
       osc.start(t0);
       vib.start(t0);
-      osc.stop(t0 + dur + 0.03);
-      vib.stop(t0 + dur + 0.03);
+      osc.stop(t0 + dur + 0.04);
+      vib.stop(t0 + dur + 0.04);
     };
 
-    const nightScale = this._isNightMode ? 0.55 : 1.0;
-    const pitchJitter = 0.90 + Math.random() * 0.20;
-    const baseAmp = (0.030 + Math.random() * 0.018) * nightScale;
-    emitNote(0.0, 1180 * pitchJitter, 1620 * pitchJitter, 1020 * pitchJitter, 0.44, baseAmp);
+    const nightScale = this._isNightMode ? 0.58 : 1.0;
+    const pitchJitter = 0.92 + Math.random() * 0.16;
+    const baseAmp = (isClose ? (0.145 + Math.random() * 0.055) : (0.085 + Math.random() * 0.040)) * nightScale;
+    emitNote(0.0, 1220 * pitchJitter, 1680 * pitchJitter, 1040 * pitchJitter, 0.46, baseAmp);
 
-    // 45% chance of a softer distant second call ~0.58s later
-    if (Math.random() < 0.45) {
-      emitNote(0.58, 1120 * pitchJitter, 1460 * pitchJitter, 960 * pitchJitter, 0.36, baseAmp * 0.62);
+    // 55% chance of a second trailing cry ~0.56s later
+    if (Math.random() < 0.55) {
+      emitNote(0.56, 1150 * pitchJitter, 1520 * pitchJitter, 980 * pitchJitter, 0.38, baseAmp * 0.70);
     }
   }
 
@@ -265,12 +269,12 @@ export class CoastalAudio {
     this._surfGain.gain.setTargetAtTime(surfAmp, this._ctx.currentTime, 0.08);
     this._surfFilter.frequency.setTargetAtTime(freq, this._ctx.currentTime, 0.08);
 
-    // Occasional distant seafaring gull calls (subtle: every 42–78s, sparser at night)
+    // Occasional seafaring gull calls (every 34–64s, sparser at night)
     if (this._started && this._enabled) {
       this._gullCooldown -= delta;
       if (this._gullCooldown <= 0.0) {
         this._playDistantGullCall();
-        this._gullCooldown = (this._isNightMode ? 65.0 : 42.0) + Math.random() * 36.0;
+        this._gullCooldown = (this._isNightMode ? 58.0 : 34.0) + Math.random() * 30.0;
       }
     }
   }
