@@ -8,22 +8,26 @@ import * as THREE from 'three';
  * - Zero close-up clutter — preserves the chilled, meditative ocean vibe.
  */
 const VESSEL_SPECS = {
-  freighter: { url: './ship-freighter.png', width: 36.0, height: 9.3,  hazeMix: 0.42, speed: 0.0016 },
-  yacht:     { url: './ship-yacht.png',     width: 10.5, height: 12.6, hazeMix: 0.30, speed: 0.0024 },
-  trawler:   { url: './ship-trawler.png',   width: 17.5, height: 8.9,  hazeMix: 0.40, speed: 0.0019 },
+  freighter:       { url: './ship-freighter.png',       width: 36.0, height: 9.3,  hazeMix: 0.42, speed: 0.0016 },
+  yacht:           { url: './ship-yacht.png',           width: 10.5, height: 12.6, hazeMix: 0.30, speed: 0.0024 },
+  cutter:          { url: './ship-cutter.png',          width: 13.7, height: 13.0, hazeMix: 0.30, speed: 0.0023 },
+  yawl:            { url: './ship-yawl.png',            width: 16.6, height: 13.0, hazeMix: 0.28, speed: 0.0022 },
+  'trailer-sailer':{ url: './ship-trailer-sailer.png',  width: 8.8,  height: 10.5, hazeMix: 0.26, speed: 0.0027 },
+  trawler:         { url: './ship-trawler.png',         width: 19.9, height: 7.0,  hazeMix: 0.38, speed: 0.0018 },
+  'fishing-launch':{ url: './ship-fishing-launch.png',  width: 16.4, height: 6.8,  hazeMix: 0.36, speed: 0.0020 },
 };
 
 const BREAK_VESSEL = {
-  'glass-off':     { vessel: 'yacht',     haze: 0xe8b992 },
-  'pacific-fog':   { vessel: 'freighter', haze: 0xdecab0 },
-  'offshore':      { vessel: 'yacht',     haze: 0xe6dcc8 },
-  'undercurrent':  { vessel: null,        haze: 0xd2ecf2 },
-  'trade-wind':    { vessel: 'yacht',     haze: 0xefe2ca },
-  'santa-ana':     { vessel: 'yacht',     haze: 0xedd2b0 },
-  'slipstream':    { vessel: null,        haze: 0xf0d6c8 },
-  'night-glass':   { vessel: null,        haze: 0x2b4560 },
-  'arctic-drift':  { vessel: 'trawler',   haze: 0x5c7588 },
-  'roaring-forty': { vessel: 'trawler',   haze: 0xd2c8b8 },
+  'glass-off':     { vessel: 'yacht',          haze: 0xe8b992 },
+  'pacific-fog':   { vessel: 'freighter',      haze: 0xdecab0 },
+  'offshore':      { vessel: 'trailer-sailer', haze: 0xe6dcc8 },
+  'undercurrent':  { vessel: null,             haze: 0xd2ecf2 },
+  'trade-wind':    { vessel: 'yawl',           haze: 0xefe2ca },
+  'santa-ana':     { vessel: 'cutter',         haze: 0xedd2b0 },
+  'slipstream':    { vessel: null,             haze: 0xf0d6c8 },
+  'night-glass':   { vessel: null,             haze: 0x2b4560 },
+  'arctic-drift':  { vessel: 'trawler',        haze: 0x5c7588 },
+  'roaring-forty': { vessel: 'fishing-launch', haze: 0xd2c8b8 },
 };
 
 const VESSEL_VERTEX_SHADER = /* glsl */ `
