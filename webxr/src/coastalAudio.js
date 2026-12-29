@@ -186,28 +186,6 @@ export class CoastalAudio {
     this._splashGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
   }
 
-  triggerOrcaSplash(intensity = 0.85) {
-    if (!this._ctx || !this._masterGain || !this._enabled) return;
-    const now = this._ctx.currentTime;
-    // Deep, warm distant low-end oceanic breach boom + soft whitewater wash
-    const osc = this._ctx.createOscillator();
-    const g = this._ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(84, now);
-    osc.frequency.exponentialRampToValueAtTime(34, now + 0.55);
-    g.gain.setValueAtTime(Math.min(0.24, intensity * 0.20), now);
-    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.62);
-    osc.connect(g);
-    g.connect(this._masterGain);
-    osc.start(now);
-    osc.stop(now + 0.65);
-    if (this._splashGain) {
-      this._splashGain.gain.cancelScheduledValues(now);
-      this._splashGain.gain.setValueAtTime(Math.min(0.22, intensity * 0.20), now);
-      this._splashGain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-    }
-  }
-
   _playDistantGullCall() {
     if (!this._ctx || !this._masterGain || !this._enabled) return;
     const now = this._ctx.currentTime;
