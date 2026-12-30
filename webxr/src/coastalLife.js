@@ -15,6 +15,8 @@ const VESSEL_SPECS = {
   'trailer-sailer':{ url: './ship-trailer-sailer.png',  width: 8.8,  height: 10.5, hazeMix: 0.26, speed: 0.0027, facing: -1 },
   trawler:         { url: './ship-trawler.png',         width: 19.9, height: 7.0,  hazeMix: 0.38, speed: 0.0018, facing: -1 },
   'fishing-launch':{ url: './ship-fishing-launch.png',  width: 16.4, height: 6.8,  hazeMix: 0.36, speed: 0.0020, facing:  1 },
+  ketch:           { url: './ship-ketch.png',           width: 16.8, height: 13.0, hazeMix: 0.30, speed: 0.0022, facing:  1 },
+  catamaran:       { url: './ship-catamaran.png',       width: 11.1, height: 12.8, hazeMix: 0.28, speed: 0.0025, facing: -1 },
 };
 
 const BREAK_VESSEL = {
@@ -28,6 +30,8 @@ const BREAK_VESSEL = {
   'night-glass':   { vessel: null,             haze: 0x2b4560 },
   'arctic-drift':  { vessel: 'trawler',        haze: 0x5c7588 },
   'roaring-forty': { vessel: 'fishing-launch', haze: 0xd2c8b8 },
+  'raglan-sleeve': { vessel: 'ketch',          haze: 0xc8c2b4 },
+  'high-rise':     { vessel: 'catamaran',      haze: 0xd4c3af },
 };
 
 const VESSEL_VERTEX_SHADER = /* glsl */ `

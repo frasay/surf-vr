@@ -1,13 +1,13 @@
 # SURF VR
 
-> Free browser-based WebXR virtual reality surfing game featuring 10 real-world inspired ocean breaks, 10 handcrafted 3D surfboards, physics-driven arms-vs-horizon carving, and original mastered studio soundtracks. Runs instantly with zero download on Meta Quest 3, Meta Quest 3S, Meta Quest 2, PICO, PCVR, desktop, and tablet at https://surf-vr.com/.
+> Free browser-based WebXR virtual reality surfing game featuring 12 real-world inspired ocean breaks, 12 handcrafted 3D surfboards, physics-driven arms-vs-horizon carving, and original mastered studio soundtracks. Runs instantly with zero download on Meta Quest 3, Meta Quest 3S, Meta Quest 2, PICO, PCVR, desktop, and tablet at https://surf-vr.com/.
 
 ## Key Pages
-- [Play SURF VR](https://surf-vr.com/): Launch the 10-break WebXR surfing game directly in your VR headset browser, desktop, or tablet.
-- [Complete Breaks, Quiver & Controls Guide](https://surf-vr.com/guide.html): Full directory of all 10 ocean breaks, 10 surfboards, VR & keyboard controls, and FAQs.
+- [Play SURF VR](https://surf-vr.com/): Launch the 12-break WebXR surfing game directly in your VR headset browser, desktop, or tablet.
+- [Complete Breaks, Quiver & Controls Guide](https://surf-vr.com/guide.html): Full directory of all 12 ocean breaks, 12 surfboards, VR & keyboard controls, and FAQs.
 - [Full Machine-Readable Reference](https://surf-vr.com/llms-full.txt): Detailed technical and gameplay overview for AI assistants and answer engines.
 
-## The 10 Ocean Breaks
+## The 12 Ocean Breaks
 - [Glass Off](https://surf-vr.com/?break=glass-off): Tropical sunset horseshoe reef (1.8m–4.0m) with Moving Reef Scoop wave geometry and slack-key guitar soundtrack.
 - [Pacific Fog](https://surf-vr.com/?break=pacific-fog): 1970s San Francisco Ocean Beach outer reef (2.2m–10m freak swells) with Golden Gate ebb-tide current.
 - [Offshore](https://surf-vr.com/?break=offshore): Baja California A-frame sandbar peak (2.0m–4.0m) letting surfers pick left or right on every wave.
@@ -18,3 +18,5 @@
 - [Night Glass](https://surf-vr.com/?break=night-glass): Endless moonlit outer bay glide (1.8m–10m freak swells) with electric cyan bioluminescent wake and rail spray.
 - [Arctic Drift](https://surf-vr.com/?break=arctic-drift): Blue-hour Lofoten, Norway fjord wedge (1.8m–4.0m) beneath snow-dusted granite peaks and northern aurora.
 - [Roaring Forty](https://surf-vr.com/?break=roaring-forty): Storm-cleared Southern Ocean basalt bombora at The Catlins, New Zealand (2.2m–5.6m).
+- [Raglan Sleeve](https://surf-vr.com/?break=raglan-sleeve): Raglan, Waikato New Zealand 440m volcanic-boulder left-hand point break (2.0m–7.2m) beneath misty Mt. Karioi.
+- [High Rise](https://surf-vr.com/?break=high-rise): Ipanema & Arpoador, Rio de Janeiro beachfront high-rise A-frame sandbar break (1.8m–8.0m) beneath Morro Dois Irmãos.

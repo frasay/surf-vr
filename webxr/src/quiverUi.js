@@ -24,7 +24,7 @@ function renderBoardSvg(spec) {
     rightPts.push([cx + xOff, y]);
     leftPts.unshift([cx - xOff, y]);
   }
-  rightPts.push([cx, cy + (zMax + 0.015 - zMid) * scale]);
+  rightPts.push([cx, cy + ((spec.tailNotch ? zMax - spec.tailNotch : zMax + 0.015) - zMid) * scale]);
 
   const allPts = [...rightPts, ...leftPts];
   const d =
@@ -42,10 +42,12 @@ function renderBoardSvg(spec) {
   const fy = tailY - boardH * 0.14;
   if (spec.finSetup === 'single') {
     finsSvg = `<rect x="${cx - 2.2}" y="${fy - 10}" width="4.4" height="22" rx="2" fill="${p.panelColor}" opacity="0.9"/>`;
-  } else if (spec.finSetup === 'twin') {
+  } else if (spec.finSetup === 'twin' || spec.finSetup === 'twintrailer') {
+    const spread = spec.width >= 0.57 ? 17.5 : 14;
     finsSvg = `
-      <rect x="${cx - 16}" y="${fy - 6}" width="3.8" height="16" rx="1.8" transform="rotate(-7 ${cx - 14} ${fy})" fill="${p.panelColor}" opacity="0.9"/>
-      <rect x="${cx + 12.2}" y="${fy - 6}" width="3.8" height="16" rx="1.8" transform="rotate(7 ${cx + 14} ${fy})" fill="${p.panelColor}" opacity="0.9"/>`;
+      <rect x="${cx - spread - 2}" y="${fy - 6}" width="3.8" height="16" rx="1.8" transform="rotate(-7 ${cx - spread} ${fy})" fill="${p.panelColor}" opacity="0.9"/>
+      <rect x="${cx + spread - 1.8}" y="${fy - 6}" width="3.8" height="16" rx="1.8" transform="rotate(7 ${cx + spread} ${fy})" fill="${p.panelColor}" opacity="0.9"/>` +
+      (spec.finSetup === 'twintrailer' ? `<rect x="${cx - 1.7}" y="${fy + 1}" width="3.4" height="9" rx="1.6" fill="${p.stripeColor}" opacity="0.92"/>` : '');
   } else if (spec.finSetup === 'thruster' || spec.finSetup === 'twoplusone') {
     const cH = spec.finSetup === 'twoplusone' ? 20 : 14;
     finsSvg = `
@@ -428,7 +430,7 @@ export function initQuiverSelector(settings, onBoardPicked = null) {
 
   const sleeveBoard = document.querySelector('.sleeve-board');
   if (sleeveBoard) {
-    sleeveBoard.title = 'Tap to swap boards from the 10-board SURF VR quiver';
+    sleeveBoard.title = 'Tap to swap boards from the 12-board SURF VR quiver';
   }
 
   // Build modal DOM

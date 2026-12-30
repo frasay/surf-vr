@@ -189,7 +189,7 @@ function applyVinylSleeveTheme(brk) {
   root.setProperty('--break-sun', brk.colors.sun);
   root.setProperty('--break-sky', brk.colors.sky);
 
-  document.title = `${brk.name} — SURF VR | 10-Break WebXR Surfing Anthology`;
+  document.title = `${brk.name} — SURF VR | 12-Break WebXR Surfing Anthology`;
 
   const elTitle = document.getElementById('break-title');
   const elRegion = document.getElementById('break-region');
@@ -246,7 +246,8 @@ function syncUIWithSettings() {
   coastalAudio.setSongEnabled(settings.songEnabled);
   const brk = settings.getBreakSpec();
   const soundText = settings.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
-  const songText = settings.songEnabled ? 'Song: ON' : 'Song: OFF';
+  const hasTrack = Boolean(settings.getBreakSpec().trackUrl);
+  const songText = !hasTrack ? 'Song: AMBIENT' : (settings.songEnabled ? 'Song: ON' : 'Song: OFF');
   if (btnSound) btnSound.textContent = soundText;
   if (btnIntroSound) {
     btnIntroSound.textContent = soundText;

@@ -28,7 +28,7 @@ function createSweptFinGeometry(baseLen, depth, thick) {
   return geo;
 }
 
-function createLoftedHullGeometry(stations) {
+function createLoftedHullGeometry(stations, tailNotch = 0) {
   const ringPts = 24;
   const zMin = stations[0].z;
   const zMax = stations[stations.length - 1].z;
@@ -41,6 +41,8 @@ function createLoftedHullGeometry(stations) {
     const st = stations[i];
     const u = (st.z - zMin) / (zMax - zMin);
     const ht = st.th * 0.5;
+    const isTailStation = i >= stations.length - 2;
+    const tailBlend = i === stations.length - 1 ? 1.0 : (i === stations.length - 2 ? 0.35 : 0.0);
     for (let j = 0; j < ringPts; j++) {
       const ang = (j / ringPts) * Math.PI * 2;
       const ca = Math.cos(ang);
@@ -50,7 +52,14 @@ function createLoftedHullGeometry(stations) {
       if (sa > 0) y = lerp(y, st.rk + ht * 0.88, 0.40);
       else y = lerp(y, st.rk - ht * 0.84, 0.22);
 
-      verts.push(x, y, st.z);
+      let z = st.z;
+      if (tailNotch > 0 && isTailStation) {
+        // Pull center vertices forward to form twin pointed swallowtail tips along the rails
+        const centerFactor = 1.0 - Math.abs(ca);
+        z -= tailNotch * tailBlend * centerFactor;
+      }
+
+      verts.push(x, y, z);
       const v = (x / Math.max(st.hw, 0.04)) * 0.46 + 0.5;
       uvs.push(clamp(u, 0, 1), clamp(v, 0, 1));
     }
@@ -78,7 +87,7 @@ function createLoftedHullGeometry(stations) {
 
   const tailIdx = verts.length / 3;
   const last = stations.length - 1;
-  verts.push(0, stations[last].rk + 0.004, zMax + 0.014);
+  verts.push(0, stations[last].rk + 0.004, tailNotch > 0 ? zMax - tailNotch : zMax + 0.014);
   uvs.push(1.0, 0.5);
   for (let j = 0; j < ringPts; j++) {
     const jn = (j + 1) % ringPts;
@@ -219,7 +228,7 @@ function createBoardTextures(spec) {
  */
 export function buildQuiverBoardMeshGroup(spec) {
   const group = new THREE.Group();
-  const hullGeo = createLoftedHullGeometry(spec.stations);
+  const hullGeo = createLoftedHullGeometry(spec.stations, spec.tailNotch || 0);
   const { albedoTex, roughTex } = createBoardTextures(spec);
 
   const hullMat = new THREE.MeshPhysicalMaterial({
@@ -236,7 +245,7 @@ export function buildQuiverBoardMeshGroup(spec) {
   const zTail = spec.stations[spec.stations.length - 1].z;
   const plugMat = new THREE.MeshStandardMaterial({ color: 0x22201e, roughness: 0.50 });
   const leashPlug = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.010, 12), plugMat);
-  leashPlug.position.set(0, 0.044, zTail - 0.12);
+  leashPlug.position.set(0, 0.044, zTail - (spec.tailNotch ? 0.20 : 0.12));
   group.add(leashPlug);
 
   const finMat = new THREE.MeshPhysicalMaterial({
@@ -253,13 +262,19 @@ export function buildQuiverBoardMeshGroup(spec) {
     const f = new THREE.Mesh(createSweptFinGeometry(0.195, depth, 0.012), finMat);
     f.position.set(0, 0.002, zTail - 0.24);
     group.add(f);
-  } else if (spec.finSetup === 'twin') {
-    const keelGeo = createSweptFinGeometry(0.19, 0.145, 0.010);
+  } else if (spec.finSetup === 'twin' || spec.finSetup === 'twintrailer') {
+    const isWide = spec.width >= 0.57;
+    const keelGeo = createSweptFinGeometry(0.19, 0.148, 0.010);
     for (const s of [-1, 1]) {
       const f = new THREE.Mesh(keelGeo, finMat);
-      f.position.set(s * 0.145, 0.004, zTail - 0.24);
+      f.position.set(s * (isWide ? 0.175 : 0.145), 0.004, zTail - (spec.finSetup === 'twintrailer' ? 0.28 : 0.24));
       f.rotation.set(0, s * 0.06, -s * 0.10);
       group.add(f);
+    }
+    if (spec.finSetup === 'twintrailer') {
+      const trailer = new THREE.Mesh(createSweptFinGeometry(0.085, 0.088, 0.008), finMat);
+      trailer.position.set(0, 0.002, zTail - 0.18);
+      group.add(trailer);
     }
   } else if (spec.finSetup === 'thruster') {
     const cFin = new THREE.Mesh(createSweptFinGeometry(0.115, 0.125, 0.009), finMat);

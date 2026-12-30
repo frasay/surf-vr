@@ -1,7 +1,7 @@
 {
-  "name": "SURF VR — 10-Break WebXR Surfing Anthology",
+  "name": "SURF VR — 12-Break WebXR Surfing Anthology",
   "short_name": "SURF VR",
-  "description": "Free WebXR VR surfing game for Meta Quest, PICO, PCVR, desktop, and tablet. Carve 10 ocean breaks on 10 handcrafted surfboards right in your browser.",
+  "description": "Free WebXR VR surfing game for Meta Quest, PICO, PCVR, desktop, and tablet. Carve 12 ocean breaks on 12 handcrafted surfboards right in your browser.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

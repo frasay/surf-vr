@@ -10,8 +10,8 @@ import { BOARD_QUIVER } from '../src/boardQuiver.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.resolve(__dirname, '../public');
 
-assert.equal(BREAKS.length, 10, 'Expected 10 breaks in anthology registry');
-assert.equal(BOARD_QUIVER.length, 10, 'Expected 10 boards in quiver');
+assert.equal(BREAKS.length, 12, 'Expected 12 breaks in anthology registry');
+assert.equal(BOARD_QUIVER.length, 12, 'Expected 12 boards in quiver');
 assert.ok(fs.existsSync(path.join(publicDir, 'ocean-normal.png')), 'Missing shared ocean-normal.png');
 
 const settings = new GameSettings('glass-off');
@@ -19,9 +19,11 @@ const board = new SupBoard(null, null, settings);
 
 for (const brk of BREAKS) {
   settings.setBreakById(brk.id, { syncBoard: true });
-  const trackFile = path.join(publicDir, brk.trackUrl.replace(/^\.\//, ''));
-  assert.ok(fs.existsSync(trackFile), `Missing track ${trackFile}`);
-  assert.ok(fs.statSync(trackFile).size > 500_000, `Track too small: ${brk.trackUrl}`);
+  if (brk.trackUrl) {
+    const trackFile = path.join(publicDir, brk.trackUrl.replace(/^\.\//, ''));
+    assert.ok(fs.existsSync(trackFile), `Missing track ${trackFile}`);
+    assert.ok(fs.statSync(trackFile).size > 500_000, `Track too small: ${brk.trackUrl}`);
+  }
 
   const mod = await brk.load();
   assert.ok(mod.WaveField && mod.OceanMesh && mod.CoastalEnvironment, `Missing exports in ${brk.id}`);
@@ -44,10 +46,10 @@ for (const brk of BREAKS) {
   console.log(`PASS [${brk.id.padEnd(13)}] board=${settings.getBoardSpec().id.padEnd(10)} maxSpeed=${maxSpeed.toFixed(2)} m/s`);
 }
 
-// Verify live quiver hot-swap across all 10 boards
+// Verify live quiver hot-swap across all 12 boards
 for (const spec of BOARD_QUIVER) {
   settings.setBoardById(spec.id);
   assert.equal(settings.getBoardSpec().id, spec.id);
 }
-console.log('PASS [quiver       ] All 10 boards hot-swapped cleanly');
-console.log('ALL SURF VR ANTHOLOGY TESTS PASSED (10/10 BREAKS + 10/10 BOARDS)');
+console.log('PASS [quiver       ] All 12 boards hot-swapped cleanly');
+console.log('ALL SURF VR ANTHOLOGY TESTS PASSED (12/12 BREAKS + 12/12 BOARDS)');

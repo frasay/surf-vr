@@ -29,7 +29,7 @@ export class CoastalAudio {
   }
 
   _setupSongElement(url) {
-    if (typeof Audio === 'undefined') return;
+    if (typeof Audio === 'undefined' || !url) return;
     this._songEl = new Audio(url);
     this._songEl.loop = true;
     this._songEl.volume = 0.54;
@@ -37,7 +37,17 @@ export class CoastalAudio {
   }
 
   setTrack(url) {
-    if (!url || url === this._trackUrl) return;
+    if (!url) {
+      this._trackUrl = null;
+      if (this._songEl) {
+        this._songEl.pause();
+      }
+      return;
+    }
+    if (url === this._trackUrl) {
+      this._syncSongPlayback();
+      return;
+    }
     this._trackUrl = url;
     if (!this._songEl) {
       this._setupSongElement(url);
@@ -56,7 +66,7 @@ export class CoastalAudio {
 
   _syncSongPlayback() {
     if (!this._songEl) return;
-    if (this._started && this._enabled && this._songEnabled) {
+    if (this._trackUrl && this._started && this._enabled && this._songEnabled) {
       this._songEl.play().catch(() => {});
     } else {
       this._songEl.pause();
