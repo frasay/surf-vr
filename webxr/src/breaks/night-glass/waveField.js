@@ -126,7 +126,7 @@ export class WaveField {
     const lambdaZ = this.waveSpeed * this.waveSpacing;
     const kBase = Math.floor((worldZ - t * this.waveSpeed) / lambdaZ + 0.5);
 
-    for (let dk = -1; dk <= 1; dk++) {
+    for (let dk = -2; dk <= 2; dk++) {
       const k = kBase + dk;
       const fi = posMod(k, 4.0);
       const zCrest = k * lambdaZ + t * this.waveSpeed;
@@ -137,7 +137,8 @@ export class WaveField {
       const localZCrest = zCrest - wrapOffset;
       const u = worldZ - localZCrest;
 
-      if (u < -72.0 || u > 64.0) continue;
+      const uScale = Math.max(sizeStretch, 1.0);
+      if (u < -72.0 * uScale || u > 64.0 * uScale) continue;
 
       const lifeEnv = 1.0;
       const shoal = 1.0;

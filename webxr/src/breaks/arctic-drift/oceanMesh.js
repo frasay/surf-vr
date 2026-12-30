@@ -59,7 +59,8 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float local_z_crest = z_crest - wrap_offset;
     float u = world_z - local_z_crest;
 
-    if (u < -68.0 || u > 58.0) continue;
+    float u_scale = max(size_stretch, 1.0);
+    if (u < -68.0 * u_scale || u > 58.0 * u_scale) { continue; }
 
     float entry_env = smoothstep(u_z_spawn + 6.0, u_z_spawn + 24.0, z_crest);
     float exit_env = 1.0 - smoothstep(u_z_fade_out - 14.0, u_z_fade_out, z_crest);

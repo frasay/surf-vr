@@ -150,7 +150,8 @@ export class WaveField {
       const localZCrest = zCrest - wrapOffset;
       const u = worldZ - localZCrest;
 
-      if (u < -68.0 || u > 58.0) continue;
+      const uScale = Math.max(sizeStretch, 1.0);
+      if (u < -68.0 * uScale || u > 58.0 * uScale) continue;
 
       const entryEnv = smoothstep(this.zSpawn + 6.0, this.zSpawn + 24.0, zCrest);
       const exitEnv = 1.0 - smoothstep(this.zFadeOut - 14.0, this.zFadeOut, zCrest);

@@ -46,7 +46,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
   float lambda_z = u_wave_speed * u_wave_spacing;
   float k_base = floor((world_z - t * u_wave_speed) / lambda_z + 0.5);
 
-  for (int dk = -1; dk <= 1; dk++) {
+  for (int dk = -2; dk <= 2; dk++) {
     float k = k_base + float(dk);
     float fi = mod(k, 4.0);
     float z_crest = k * lambda_z + t * u_wave_speed;
@@ -57,9 +57,8 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float local_z_crest = z_crest - wrap_offset;
     float u = world_z - local_z_crest;
 
-    if (u < -72.0 || u > 64.0) {
-      continue;
-    }
+    float u_scale = max(size_stretch, 1.0);
+    if (u < -72.0 * u_scale || u > 64.0 * u_scale) { continue; }
 
     float life_env = 1.0;
     float shoal = 1.0;
