@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const OCEAN_VERTEX_SHADER = /* glsl */ `
+float sqr(float x) { return x * x; }
 uniform float u_time;
 uniform float u_break_dir;
 uniform float u_base_height;
@@ -49,8 +50,8 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float z_crest = u_z_spawn + age * u_wave_speed;
 
     float dz_rc = z_crest - u_reef_origin.y;
-    float bombora = exp(-pow((dz_rc - 26.0) / 28.0, 2.0));
-    float current_channel = exp(-pow((dz_rc - 98.0) / 32.0, 2.0));
+    float bombora = exp(-sqr((dz_rc - 26.0) / 28.0));
+    float current_channel = exp(-sqr((dz_rc - 98.0) / 32.0));
     float inside_kelp = smoothstep(126.0, 174.0, dz_rc);
     float bx_peel = (u_reef_origin.x - 5.0) - dz_rc / u_reef_slope + 6.5 * bombora + 9.0 * current_channel - 13.0 * inside_kelp;
 
@@ -71,7 +72,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float shoal = smoothstep(-34.0, 12.0, dz_rc);
     float p = bx - bx_peel;
     float crest_spill = smoothstep(-2.6, 8.0, p) * shoal;
-    float pocket = exp(-pow((p + 4.4) / (16.0 * size_stretch), 2.0)) * shoal;
+    float pocket = exp(-sqr((p + 4.4) / (16.0 * size_stretch))) * shoal;
     float shoulder_env = smoothstep(-138.0, -16.0, p);
 
     float floor_morph = 1.0 + 0.12 * bombora - 0.10 * current_channel + 0.11 * inside_kelp;
@@ -87,19 +88,19 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float w_back = 16.4 * size_stretch;
     float width = mix(w_back, w_front, smoothstep(-6.5, 6.5, u));
 
-    float crest_bell = exp(-pow(u / width, 2.0));
+    float crest_bell = exp(-sqr(u / width));
     float trough_depth = 0.21 * clamp(steep, 0.94, 1.32) * (1.0 + 0.08 * bombora - 0.10 * current_channel);
-    float trough = -trough_depth * shoal * exp(-pow((u - 1.48 * w_front) / (1.05 * w_front), 2.0));
-    float peak_lift = (0.10 * steep) * pocket * exp(-pow((u - 0.30 * size_stretch) / (2.7 * size_stretch / steep), 2.0));
+    float trough = -trough_depth * shoal * exp(-sqr((u - 1.48 * w_front) / (1.05 * w_front)));
+    float peak_lift = (0.10 * steep) * pocket * exp(-sqr((u - 0.30 * size_stretch) / (2.7 * size_stretch / steep)));
     float face_rib = sin(bx * 0.19 - u * 0.30 + t * 1.24) * 0.052 * crest_bell * shoal;
 
     h += wave_amp * (crest_bell + trough + peak_lift) + face_rib;
     dz_total += crest_bell * shoal * life_env * 0.44 * clamp(wave_amp / 2.9, 0.5, 1.6);
 
     float foam_width = (1.40 * size_stretch) / sqrt(steep);
-    float top_band = exp(-pow((u - 0.38 * size_stretch / steep) / foam_width, 2.0));
+    float top_band = exp(-sqr((u - 0.38 * size_stretch / steep) / foam_width));
     float spill_foam = smoothstep(-5.0, 2.0, p) * (1.0 - smoothstep(14.0, 38.0, p)) * top_band * shoal * 0.86;
-    float trail_lace = crest_spill * exp(-pow((u - 1.08 * size_stretch / steep) / (foam_width * 1.28), 2.0)) * 0.44;
+    float trail_lace = crest_spill * exp(-sqr((u - 1.08 * size_stretch / steep) / (foam_width * 1.28))) * 0.44;
     foam = max(foam, max(spill_foam, trail_lace) * life_env);
 
     float on_front_face = smoothstep(-1.1, 1.7, u) * (1.0 - smoothstep(w_front * 1.12, w_front * 1.90, u));
@@ -141,6 +142,7 @@ void main() {
 // 100% unified glassy water surface with submerged basalt boulders, NZ bull kelp & storm-cleared silver-gold sunbeams
 const OCEAN_FRAGMENT_SHADER = /* glsl */ `
 precision highp float;
+float sqr(float x) { return x * x; }
 
 uniform float u_time;
 uniform float u_break_dir;
@@ -196,8 +198,8 @@ void main() {
   // --- Catlins Basalt Bombora -> Current Channel -> Inside Bull-Kelp Reef Seabed ---
   float bx = v_world_pos.x * u_break_dir;
   float dz_bed = v_world_pos.z - u_reef_origin.y;
-  float bombora = exp(-pow((dz_bed - 26.0) / 28.0, 2.0));
-  float cur_ch = exp(-pow((dz_bed - 98.0) / 32.0, 2.0));
+  float bombora = exp(-sqr((dz_bed - 26.0) / 28.0));
+  float cur_ch = exp(-sqr((dz_bed - 98.0) / 32.0));
   float in_kelp = smoothstep(126.0, 174.0, dz_bed);
   float bx_shelf = (u_reef_origin.x - 5.0) - dz_bed / u_reef_slope + 6.5 * bombora + 9.0 * cur_ch - 13.0 * in_kelp;
   float shelf_mask = smoothstep(-26.0, 11.0, bx - bx_shelf) * smoothstep(-28.0, 16.0, dz_bed);

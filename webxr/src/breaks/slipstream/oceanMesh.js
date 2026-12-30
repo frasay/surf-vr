@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const OCEAN_VERTEX_SHADER = /* glsl */ `
+float sqr(float x) { return x * x; }
 uniform float u_time;
 uniform float u_break_dir;
 uniform float u_base_height;
@@ -49,7 +50,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float z_crest = u_z_spawn + age * u_wave_speed;
 
     float dz_sb = z_crest - u_reef_origin.y;
-    float gutter_dip = exp(-pow((dz_sb - 92.0) / 30.0, 2.0));
+    float gutter_dip = exp(-sqr((dz_sb - 92.0) / 30.0));
     float inner_reform = smoothstep(115.0, 155.0, dz_sb);
     float bx_peel = (u_reef_origin.x - 5.0) - dz_sb / u_reef_slope + 6.0 * gutter_dip - 9.0 * inner_reform;
 
@@ -72,7 +73,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float shoal = smoothstep(-34.0, 12.0, dz_sb);
     float p = bx - bx_peel;
     float crest_spill = smoothstep(-2.6, 7.8, p) * shoal;
-    float pocket = exp(-pow((p + 4.4) / (15.0 * size_stretch), 2.0)) * shoal;
+    float pocket = exp(-sqr((p + 4.4) / (15.0 * size_stretch))) * shoal;
     float shoulder_env = smoothstep(-132.0, -16.0, p);
 
     float reform_morph = 1.0 - 0.15 * gutter_dip + 0.16 * inner_reform;
@@ -88,19 +89,19 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float w_back = 14.8 * size_stretch;
     float width = mix(w_back, w_front, smoothstep(-3.2, 3.2, u));
 
-    float crest_bell = exp(-pow(u / width, 2.0));
+    float crest_bell = exp(-sqr(u / width));
     float trough_depth = 0.20 * clamp(steep, 0.94, 1.35) * (1.0 - 0.15 * gutter_dip + 0.12 * inner_reform);
-    float trough = -trough_depth * shoal * exp(-pow((u - 1.46 * w_front) / (0.94 * w_front), 2.0));
-    float peak_lift = (0.11 * steep) * pocket * exp(-pow((u - 0.24 * size_stretch) / (2.1 * size_stretch / steep), 2.0));
+    float trough = -trough_depth * shoal * exp(-sqr((u - 1.46 * w_front) / (0.94 * w_front)));
+    float peak_lift = (0.11 * steep) * pocket * exp(-sqr((u - 0.24 * size_stretch) / (2.1 * size_stretch / steep)));
     float face_rib = sin(bx * 0.19 - u * 0.30 + t * 1.15) * 0.032 * crest_bell * shoal;
 
     h += wave_amp * (crest_bell + trough + peak_lift) + face_rib;
     dz_total += crest_bell * shoal * life_env * 0.40 * clamp(wave_amp / 2.4, 0.5, 1.6);
 
     float foam_width = (1.38 * size_stretch) / sqrt(steep);
-    float top_band = exp(-pow((u - 0.38 * size_stretch / steep) / foam_width, 2.0));
+    float top_band = exp(-sqr((u - 0.38 * size_stretch / steep) / foam_width));
     float spill_foam = smoothstep(-5.0, 2.0, p) * (1.0 - smoothstep(14.0, 36.0, p)) * top_band * shoal * 0.84;
-    float trail_lace = crest_spill * exp(-pow((u - 1.08 * size_stretch / steep) / (foam_width * 1.26), 2.0)) * 0.42;
+    float trail_lace = crest_spill * exp(-sqr((u - 1.08 * size_stretch / steep) / (foam_width * 1.26))) * 0.42;
     foam = max(foam, max(spill_foam, trail_lace) * life_env);
 
     float on_front_face = smoothstep(-1.1, 1.7, u) * (1.0 - smoothstep(w_front * 1.14, w_front * 1.92, u));
@@ -143,6 +144,7 @@ void main() {
 // - Two-Tone Rose-Apricot-to-Lavender-Aqua Fresnel Reflections + warm first-light glitter
 const OCEAN_FRAGMENT_SHADER = /* glsl */ `
 precision highp float;
+float sqr(float x) { return x * x; }
 
 uniform float u_time;
 uniform float u_break_dir;
@@ -198,7 +200,7 @@ void main() {
   // --- Two-Stage Sandbar Floor: Outer Sandbar -> Deeper Gutter -> Shallow Inner Sandbank ---
   float bx = v_world_pos.x * u_break_dir;
   float dz_bed = v_world_pos.z - u_reef_origin.y;
-  float gutter_dip = exp(-pow((dz_bed - 92.0) / 30.0, 2.0));
+  float gutter_dip = exp(-sqr((dz_bed - 92.0) / 30.0));
   float inner_ref = smoothstep(115.0, 155.0, dz_bed);
   float bx_shelf = (u_reef_origin.x - 5.0) - dz_bed / u_reef_slope + 6.0 * gutter_dip - 9.0 * inner_ref;
   float shelf_mask = smoothstep(-28.0, 11.0, bx - bx_shelf) * smoothstep(-30.0, 18.0, dz_bed);

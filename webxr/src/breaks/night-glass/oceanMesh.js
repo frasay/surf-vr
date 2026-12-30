@@ -29,7 +29,7 @@ struct OceanEval {
 OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
   float bx = world_x * u_break_dir;
   float steep = max(u_steepness, 0.8);
-  float size_stretch = clamp(u_base_height / 2.6, 0.78, 1.80);
+  float size_stretch = clamp(u_base_height / 2.6, 0.78, 2.55);
 
   float ph1 = world_z * 0.082 + bx * 0.016 - t * 0.70;
   float ph2 = world_z * 0.148 - bx * 0.062 - t * 1.02;

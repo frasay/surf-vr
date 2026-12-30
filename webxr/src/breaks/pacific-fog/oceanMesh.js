@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const OCEAN_VERTEX_SHADER = /* glsl */ `
+float sqr(float x) { return x * x; }
 uniform float u_time;
 uniform float u_break_dir;
 uniform float u_base_height;
@@ -63,7 +64,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
 
     float p = bx - bx_peel;
     float crest_spill = smoothstep(-3.5, 9.0, p) * shoal;
-    float pocket = exp(-pow((p + 5.0) / (16.5 * size_stretch), 2.0)) * shoal;
+    float pocket = exp(-sqr((p + 5.0) / (16.5 * size_stretch))) * shoal;
     float shoulder_env = smoothstep(-135.0, -22.0, p);
 
     float line_amp = mix(0.56, 1.0, shoulder_env);
@@ -76,19 +77,19 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float w_back = 16.0 * size_stretch;
     float width = mix(w_back, w_front, smoothstep(-3.8, 3.8, u));
 
-    float crest_bell = exp(-pow(u / width, 2.0));
+    float crest_bell = exp(-sqr(u / width));
     float trough_depth = 0.18 * clamp(steep, 1.0, 1.45);
-    float trough = -trough_depth * shoal * exp(-pow((u - 1.50 * w_front) / (0.98 * w_front), 2.0));
-    float peak_lift = (0.08 * steep) * pocket * exp(-pow((u - 0.28 * size_stretch) / (2.5 * size_stretch / steep), 2.0));
+    float trough = -trough_depth * shoal * exp(-sqr((u - 1.50 * w_front) / (0.98 * w_front)));
+    float peak_lift = (0.08 * steep) * pocket * exp(-sqr((u - 0.28 * size_stretch) / (2.5 * size_stretch / steep)));
 
     h += wave_amp * (crest_bell + trough + peak_lift);
     // Gentle rolling forward pitch capped cleanly so standing surfer head never clips the wave face
     dz_total += crest_bell * shoal * life_env * 0.42 * clamp(wave_amp / 3.2, 0.5, 1.85);
 
     float foam_width = (1.55 * size_stretch) / sqrt(steep);
-    float top_third_band = exp(-pow((u - 0.45 * size_stretch / steep) / foam_width, 2.0));
+    float top_third_band = exp(-sqr((u - 0.45 * size_stretch / steep) / foam_width));
     float spill_foam = smoothstep(-6.0, 2.5, p) * (1.0 - smoothstep(14.0, 40.0, p)) * top_third_band * shoal * 0.82;
-    float trail_lace = crest_spill * exp(-pow((u - 1.15 * size_stretch / steep) / (foam_width * 1.3), 2.0)) * 0.44;
+    float trail_lace = crest_spill * exp(-sqr((u - 1.15 * size_stretch / steep) / (foam_width * 1.3))) * 0.44;
     foam = max(foam, max(spill_foam, trail_lace) * life_env);
 
     float on_front_face = smoothstep(-1.2, 2.0, u) * (1.0 - smoothstep(w_front * 1.15, w_front * 1.95, u));
@@ -131,6 +132,7 @@ void main() {
 // shimmering golden sun facets, Beer-Lambert emerald-jade SSS, Schlick Fresnel, & organic frothy foam.
 const OCEAN_FRAGMENT_SHADER = /* glsl */ `
 precision highp float;
+float sqr(float x) { return x * x; }
 
 uniform float u_time;
 uniform float u_break_dir;

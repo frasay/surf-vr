@@ -110,7 +110,7 @@ export class WaveField {
     const bx = worldX * bdir;
     const effHeight = this.baseWaveHeight * this.heightScale;
     const steep = this.steepness;
-    const sizeStretch = clamp(effHeight / 2.6, 0.78, 1.80);
+    const sizeStretch = clamp(effHeight / 2.6, 0.78, 2.55);
 
     const ph1 = worldZ * 0.082 + bx * 0.016 - t * 0.70;
     const ph2 = worldZ * 0.148 - bx * 0.062 - t * 1.02;

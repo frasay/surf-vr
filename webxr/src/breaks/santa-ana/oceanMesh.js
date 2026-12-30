@@ -163,6 +163,7 @@ void main() {
 // - Two-Tone Honey-Amber-to-Pacific-Blue Fresnel Reflections + molten late-afternoon sun glitter
 const OCEAN_FRAGMENT_SHADER = /* glsl */ `
 precision highp float;
+float sqr(float x) { return x * x; }
 
 uniform float u_time;
 uniform float u_break_dir;
@@ -219,7 +220,7 @@ void main() {
   // --- Rincon Point 3-Section Seabed: Dark Cobblestones, Deeper Rivermouth Bowl & Swaying Giant Kelp ---
   float bx = v_world_pos.x * u_break_dir;
   float dz_bed = v_world_pos.z - u_reef_origin.y;
-  float rm_bowl = exp(-pow((dz_bed - 96.0) / 34.0, 2.0));
+  float rm_bowl = exp(-sqr((dz_bed - 96.0) / 34.0));
   float cove_w = smoothstep(118.0, 162.0, dz_bed);
   float bx_shelf = (u_reef_origin.x - 5.0) - dz_bed / u_reef_slope + 7.5 * rm_bowl - 11.0 * cove_w;
   float shelf_mask = smoothstep(-28.0, 11.0, bx - bx_shelf) * smoothstep(-30.0, 18.0, dz_bed);

@@ -216,6 +216,7 @@ export const BREAKS = [
       { name: 'Night Glass (2.6m)', scale: 1.00, steepness: 1.04 },
       { name: 'Full Moon Swell (3.6m)', scale: 1.38, steepness: 1.12 },
       { name: 'Midnight Roller (4.8m)', scale: 1.84, steepness: 1.18 },
+      { name: 'Freak Wave (10m)', scale: 3.85, steepness: 1.24 },
     ],
     toastCaught: 'NIGHT GLASS! ENDLESS MOONLIT GLIDE ->',
     toastReset: 'OUT BACK UNDER THE 35MM MOONRISE SKY',

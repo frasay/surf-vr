@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const OCEAN_VERTEX_SHADER = /* glsl */ `
+float sqr(float x) { return x * x; }
 uniform float u_time;
 uniform float u_break_dir;
 uniform float u_base_height;
@@ -72,7 +73,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
 
     float p = half_spread - dist_x;
     float crest_spill = smoothstep(-2.4, 7.2, p) * shoal;
-    float pocket = exp(-pow((p + 4.5) / (14.5 * size_stretch), 2.0)) * shoal;
+    float pocket = exp(-sqr((p + 4.5) / (14.5 * size_stretch))) * shoal;
     float shoulder_env = smoothstep(-124.0, -16.0, p);
 
     float section_pulse = 1.0 + 0.11 * sin(world_x * 0.095 - t * 0.65 + fi * 2.1) * shoal;
@@ -153,6 +154,7 @@ void main() {
 // - Crisp backlit emerald-jade crests, wind-streaked sea-foam lace, and diamond afternoon sun glitter!
 const OCEAN_FRAGMENT_SHADER = /* glsl */ `
 precision highp float;
+float sqr(float x) { return x * x; }
 
 uniform float u_time;
 uniform float u_break_dir;

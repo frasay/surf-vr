@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
 const OCEAN_VERTEX_SHADER = /* glsl */ `
+float sqr(float x) { return x * x; }
 uniform float u_time;
 uniform float u_break_dir;
 uniform float u_base_height;
@@ -49,7 +50,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float z_crest = u_z_spawn + age * u_wave_speed;
 
     float dz_rc = z_crest - u_reef_origin.y;
-    float wedge_peak = exp(-pow((dz_rc - 24.0) / 30.0, 2.0));
+    float wedge_peak = exp(-sqr((dz_rc - 24.0) / 30.0));
     float inner_bend = smoothstep(80.0, 175.0, dz_rc);
     float bx_peel = (u_reef_origin.x - 5.0) - dz_rc / u_reef_slope + 7.0 * wedge_peak - 10.0 * inner_bend;
 
@@ -68,7 +69,7 @@ OceanEval evaluate_ocean_3d(float world_x, float world_z, float t) {
     float shoal = smoothstep(-34.0, 12.0, dz_rc);
     float p = bx - bx_peel;
     float crest_spill = smoothstep(-2.6, 7.8, p) * shoal;
-    float pocket = exp(-pow((p + 4.4) / (14.4 * size_stretch), 2.0)) * shoal;
+    float pocket = exp(-sqr((p + 4.4) / (14.4 * size_stretch))) * shoal;
     float shoulder_env = smoothstep(-134.0, -16.0, p);
 
     float wedge_morph = 1.0 + 0.16 * wedge_peak + 0.08 * inner_bend;
@@ -150,6 +151,7 @@ void main() {
 // - Two-Tone Frosty Blue-Hour Fresnel Reflections + subtle pale emerald aurora shimmer on the glass
 const OCEAN_FRAGMENT_SHADER = /* glsl */ `
 precision highp float;
+float sqr(float x) { return x * x; }
 
 uniform float u_time;
 uniform float u_break_dir;
@@ -205,7 +207,7 @@ void main() {
   // --- Lofoten Fjord Granite-Cobble Wedge Seabed ---
   float bx = v_world_pos.x * u_break_dir;
   float dz_bed = v_world_pos.z - u_reef_origin.y;
-  float wedge_peak = exp(-pow((dz_bed - 24.0) / 30.0, 2.0));
+  float wedge_peak = exp(-sqr((dz_bed - 24.0) / 30.0));
   float inner_bend = smoothstep(80.0, 180.0, dz_bed);
   float bx_shelf = (u_reef_origin.x - 5.0) - dz_bed / u_reef_slope + 7.0 * wedge_peak - 10.0 * inner_bend;
   float shelf_mask = smoothstep(-24.0, 10.0, bx - bx_shelf) * smoothstep(-28.0, 16.0, dz_bed);
