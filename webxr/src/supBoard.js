@@ -397,14 +397,12 @@ export class SupBoard {
 
   _finishStep(delta, waveH, hNose, hTail, hRight, hLeft, fwd, faceEnergy) {
     const pos = this.group.position;
+    pos.x += this.velocity.x * delta;
     if (this.waveField && this.waveField.endless) {
-      pos.x += this.velocity.x * delta;
       pos.z += this.velocity.z * delta;
     } else {
       const zFadeOut = (this.waveField && this.waveField.zFadeOut) ? this.waveField.zFadeOut : 240.0;
-      const maxX = Math.max(520.0, zFadeOut * 1.8);
-      const maxZ = zFadeOut + 36.0;
-      pos.x = clamp(pos.x + this.velocity.x * delta, -maxX, maxX);
+      const maxZ = zFadeOut + 60.0;
       pos.z = clamp(pos.z + this.velocity.z * delta, -90.0, maxZ);
     }
     this.deckHeightY = lerp(this.deckHeightY, waveH + 0.046, clamp(delta * 14.5, 0, 1));
