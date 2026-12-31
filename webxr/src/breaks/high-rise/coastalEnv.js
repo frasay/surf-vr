@@ -112,11 +112,11 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Crisp sun-drenched late-afternoon coastal sky (warm cream-gold horizon -> vibrant cerulean zenith)
-          vec3 sky_zenith = vec3(0.18, 0.44, 0.72);
-          vec3 sky_mid = vec3(0.60, 0.75, 0.85);
-          vec3 sky_horiz = vec3(0.94, 0.89, 0.80);
-          vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
+          // Sun-drenched golden-hour Rio sky matched to rio-matte.jpg (warm sandy-gold horizon -> soft coastal azure zenith)
+          vec3 sky_zenith = vec3(0.32, 0.52, 0.68);
+          vec3 sky_mid = vec3(0.58, 0.68, 0.74);
+          vec3 sky_horiz = vec3(0.76, 0.71, 0.66);
+          vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.30, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
           // Wind-streaked afternoon cirrus clouds drifting high overhead
@@ -183,10 +183,11 @@ export class CoastalEnvironment {
       this._sfMatteTex.anisotropy = 4;
     }
 
-    // --- LAYER 1 (Infinity-locked, r = 435m): Open blue sea left, sunlit coastal cliffs & villas far right ---
-    const thetaLength = Math.PI * 1.06;
-    const thetaStart = -thetaLength * 0.5;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 114, 72, 1, true, thetaStart, thetaLength);
+    // --- LAYER 1 (Infinity-locked, r = 435m): True-proportion unstretched Ipanema high-rises & Morro Dois Irmaos ---
+    // Narrowing the painted arc to ~94 deg & height 295m cuts horizontal stretch from 7.1x to 1.35x so towers stay tall!
+    const thetaLength = Math.PI * 0.52;
+    const thetaStart = -Math.PI * 0.44;
+    const farGeo = new THREE.CylinderGeometry(435, 435, 295, 72, 1, true, thetaStart, thetaLength);
     const farMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: true,
@@ -194,7 +195,7 @@ export class CoastalEnvironment {
       uniforms: {
         u_map: { value: this._sfMatteTex },
         u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xd4c3af) },
+        u_haze_color: { value: new THREE.Color(0xc4b8ab) },
       },
       vertexShader: /* glsl */ `
         varying vec2 v_uv;
@@ -214,14 +215,16 @@ export class CoastalEnvironment {
           vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
           vec3 tex = texture2D(u_map, uv).rgb;
 
-          // Aerial-perspective Rio coastal mist so Ipanema high-rises & Dois Irmaos sit miles across the bay
-          float low_mist = (1.0 - smoothstep(0.41, 0.66, uv.y)) * 0.13;
-          vec3 col = mix(tex, u_haze_color, clamp(0.14 + low_mist, 0.0, 0.36));
+          // Subtle Rio coastal aerial haze preserving crisp sunlit high-rise towers & Dois Irmaos granite peaks
+          float low_mist = (1.0 - smoothstep(0.41, 0.64, uv.y)) * 0.11;
+          vec3 col = mix(tex, u_haze_color, clamp(0.11 + low_mist, 0.0, 0.28));
 
-          float edge_x = smoothstep(0.0, 0.06, v_uv.x) * (1.0 - smoothstep(0.88, 1.0, v_uv.x));
-          // Crop cleanly right at the Rio ocean waterline (v_uv.y ~ 0.417)
-          float edge_bot = smoothstep(0.404, 0.432, v_uv.y);
-          float edge_top = 1.0 - smoothstep(0.75, 0.97, v_uv.y);
+          // Softly feather right edge behind shoulder and left open-sky edge seamlessly into the 360 sky dome
+          float edge_x = smoothstep(0.0, 0.08, v_uv.x) * (1.0 - smoothstep(0.76, 0.98, v_uv.x));
+          // Crop cleanly right at the Rio ocean waterline (v_uv.y ~ 0.409)
+          float edge_bot = smoothstep(0.398, 0.422, v_uv.y);
+          // Preserve full height of Morro Dois Irmaos (~0.822) and feather sky cleanly above
+          float edge_top = 1.0 - smoothstep(0.84, 0.98, v_uv.y);
           float alpha = edge_x * edge_bot * edge_top;
 
           if (alpha < 0.005) discard;
@@ -230,7 +233,7 @@ export class CoastalEnvironment {
       `,
     });
     const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 9.83, 0);
+    farMesh.position.set(0, 26.85, 0);
     farMesh.frustumCulled = false;
     farMesh.renderOrder = -3;
     this._horizonGroup.add(farMesh);
