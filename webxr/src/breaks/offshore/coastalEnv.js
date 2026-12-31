@@ -112,10 +112,10 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Crisp sun-drenched late-afternoon coastal sky (warm cream-gold horizon -> vibrant cerulean zenith)
-          vec3 sky_zenith = vec3(0.18, 0.44, 0.72);
-          vec3 sky_mid = vec3(0.60, 0.75, 0.85);
-          vec3 sky_horiz = vec3(0.94, 0.89, 0.80);
+          // Crisp sun-drenched Baja morning sky matched to linear-decoded offshore-matte.jpg (seamless pure-sky blend!)
+          vec3 sky_zenith = vec3(0.28, 0.44, 0.62);
+          vec3 sky_mid = vec3(0.51, 0.57, 0.60);
+          vec3 sky_horiz = vec3(0.74, 0.68, 0.61);
           vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
@@ -124,13 +124,13 @@ export class CoastalEnvironment {
           float c1 = vnoise(cloud_uv);
           float c2 = vnoise(cloud_uv * 2.4 + vec2(4.1, 1.7));
           float c_val = c1 * 0.65 + c2 * 0.35;
-          float cloud_body = smoothstep(0.54, 0.82, c_val) * smoothstep(0.06, 0.24, d.y);
-          col = mix(col, vec3(0.99, 0.97, 0.92), cloud_body * 0.36);
+          float cloud_body = smoothstep(0.56, 0.84, c_val) * smoothstep(0.12, 0.30, d.y);
+          col = mix(col, vec3(0.92, 0.90, 0.86), cloud_body * 0.24);
 
-          // Bright diffused afternoon sunlight ahead-left over open sea (no harsh sun disc)
+          // Bright diffused sunlight ahead-left over open sea (no harsh sun disc)
           float sun_dot = max(dot(d, normalize(u_sun_dir)), 0.0);
-          float sun_glow = pow(sun_dot, 5.0) * 0.28;
-          col = mix(col, vec3(1.0, 0.95, 0.82), clamp(sun_glow, 0.0, 0.48));
+          float sun_glow = pow(sun_dot, 5.0) * 0.22;
+          col = mix(col, vec3(0.96, 0.91, 0.80), clamp(sun_glow, 0.0, 0.38));
 
           gl_FragColor = vec4(clamp(col, 0.04, 1.0), 1.0);
         }
@@ -180,13 +180,14 @@ export class CoastalEnvironment {
       this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
       this._sfMatteTex.magFilter = THREE.LinearFilter;
       this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 4;
+      this._sfMatteTex.anisotropy = 8;
     }
 
-    // --- LAYER 1 (Infinity-locked, r = 435m): Open blue sea left, sunlit coastal cliffs & villas far right ---
-    const thetaLength = Math.PI * 1.06;
-    const thetaStart = -thetaLength * 0.5;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 114, 72, 1, true, thetaStart, thetaLength);
+    // --- LAYER 1 (Infinity-locked, r = 435m): Self-contained eye-level Baja desert cape (open sea on BOTH sides!) ---
+    // 90 deg arc x 310m height -> 1.24x near-1:1 35mm proportions; zero land touches left or right edges!
+    const thetaLength = Math.PI * 0.50;
+    const thetaStart = -Math.PI * 0.44;
+    const farGeo = new THREE.CylinderGeometry(435, 435, 310, 72, 1, true, thetaStart, thetaLength);
     const farMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: true,
@@ -194,7 +195,7 @@ export class CoastalEnvironment {
       uniforms: {
         u_map: { value: this._sfMatteTex },
         u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xe6dcc8) },
+        u_haze_color: { value: new THREE.Color(0xd9cfc2) },
       },
       vertexShader: /* glsl */ `
         varying vec2 v_uv;
@@ -214,14 +215,16 @@ export class CoastalEnvironment {
           vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
           vec3 tex = texture2D(u_map, uv).rgb;
 
-          // Aerial-perspective sea-salt haze so the whitewashed coastal headland sits miles across the bay
-          float low_mist = (1.0 - smoothstep(0.36, 0.62, uv.y)) * 0.14;
-          vec3 col = mix(tex, u_haze_color, clamp(0.16 + low_mist, 0.0, 0.40));
+          // Subtle coastal sea-salt haze keeping the sunlit Baja cliffs crisp and detailed
+          float low_mist = (1.0 - smoothstep(0.44, 0.64, uv.y)) * 0.08;
+          vec3 col = mix(tex, u_haze_color, clamp(0.06 + low_mist, 0.0, 0.20));
 
-          float edge_x = smoothstep(0.0, 0.06, v_uv.x) * (1.0 - smoothstep(0.88, 1.0, v_uv.x));
-          // Crop cleanly right at the coastal waterline (v_uv.y ~ 0.37)
-          float edge_bot = smoothstep(0.355, 0.39, v_uv.y);
-          float edge_top = 1.0 - smoothstep(0.74, 0.97, v_uv.y);
+          // Pure-sky edge feathering ONLY — desert headland sits strictly inside [0.180, 0.848]!
+          float edge_x = smoothstep(0.0, 0.13, v_uv.x) * (1.0 - smoothstep(0.87, 1.0, v_uv.x));
+          // Crop cleanly right at the coastal waterline (v_uv.y = 0.4365)
+          float edge_bot = smoothstep(0.428, 0.446, v_uv.y);
+          // Keep cliff crest (~0.606) 100% solid and melt pure sky smoothly above
+          float edge_top = 1.0 - smoothstep(0.66, 0.88, v_uv.y);
           float alpha = edge_x * edge_bot * edge_top;
 
           if (alpha < 0.005) discard;
@@ -230,7 +233,7 @@ export class CoastalEnvironment {
       `,
     });
     const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 14, 0);
+    farMesh.position.set(0, 19.68, 0);
     farMesh.frustumCulled = false;
     farMesh.renderOrder = -3;
     this._horizonGroup.add(farMesh);

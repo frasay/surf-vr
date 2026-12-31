@@ -112,10 +112,10 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Serene 1970s golden-hour tropical glass-off sky (warm apricot/rose-gold -> dusty twilight turquoise)
-          vec3 sky_zenith = vec3(0.32, 0.48, 0.62);
-          vec3 sky_mid = vec3(0.76, 0.68, 0.67);
-          vec3 sky_horiz = vec3(0.95, 0.76, 0.60);
+          // Warm golden-peach tropical sunset sky matched to linear-decoded reef-matte.jpg (seamless pure-sky blend!)
+          vec3 sky_zenith = vec3(0.19, 0.25, 0.34);
+          vec3 sky_mid = vec3(0.43, 0.36, 0.36);
+          vec3 sky_horiz = vec3(0.57, 0.35, 0.22);
           vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
@@ -124,13 +124,13 @@ export class CoastalEnvironment {
           float c1 = vnoise(cloud_uv);
           float c2 = vnoise(cloud_uv * 2.3 + vec2(4.1, 1.7));
           float c_val = c1 * 0.65 + c2 * 0.35;
-          float cloud_body = smoothstep(0.50, 0.78, c_val) * smoothstep(0.06, 0.24, d.y);
-          col = mix(col, vec3(0.99, 0.84, 0.72), cloud_body * 0.40);
+          float cloud_body = smoothstep(0.52, 0.80, c_val) * smoothstep(0.12, 0.32, d.y);
+          col = mix(col, vec3(0.84, 0.64, 0.52), cloud_body * 0.26);
 
-          // Soft diffused sunset warmth behind the volcanic island headland (no harsh sun disc)
+          // Soft diffused sunset warmth on the left ocean horizon (no harsh sun disc)
           float sun_dot = max(dot(d, normalize(u_sun_dir)), 0.0);
-          float sunset_glow = pow(sun_dot, 4.5) * 0.30;
-          col = mix(col, vec3(1.0, 0.80, 0.56), clamp(sunset_glow, 0.0, 0.52));
+          float sunset_glow = pow(sun_dot, 4.2) * 0.26;
+          col = mix(col, vec3(0.92, 0.62, 0.36), clamp(sunset_glow, 0.0, 0.44));
 
           gl_FragColor = vec4(clamp(col, 0.04, 1.0), 1.0);
         }
@@ -181,13 +181,14 @@ export class CoastalEnvironment {
       this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
       this._sfMatteTex.magFilter = THREE.LinearFilter;
       this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 4;
+      this._sfMatteTex.anisotropy = 8;
     }
 
-    // --- LAYER 1 (Infinity-locked, r = 435m): Open left ocean, distant center island & palm islands down right ---
-    const thetaLength = Math.PI * 1.06;
-    const thetaStart = -thetaLength * 0.5;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 112, 72, 1, true, thetaStart, thetaLength);
+    // --- LAYER 1 (Infinity-locked, r = 435m): Self-contained tropical sunset island (open sea on BOTH sides!) ---
+    // 90 deg arc x 310m height -> 1.24x near-1:1 35mm proportions; zero land touches left or right edges!
+    const thetaLength = Math.PI * 0.50;
+    const thetaStart = -Math.PI * 0.44;
+    const farGeo = new THREE.CylinderGeometry(435, 435, 310, 72, 1, true, thetaStart, thetaLength);
     const farMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: true,
@@ -195,7 +196,7 @@ export class CoastalEnvironment {
       uniforms: {
         u_map: { value: this._sfMatteTex },
         u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xe6b99a) },
+        u_haze_color: { value: new THREE.Color(0xd29c76) },
       },
       vertexShader: /* glsl */ `
         varying vec2 v_uv;
@@ -215,20 +216,16 @@ export class CoastalEnvironment {
           vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
           vec3 tex = texture2D(u_map, uv).rgb;
 
-          // Aerial-perspective sunset haze pushing the archipelago further across the bay
-          float low_mist = (1.0 - smoothstep(0.36, 0.62, uv.y)) * 0.14;
-          vec3 col = mix(tex, u_haze_color, clamp(0.17 + low_mist, 0.0, 0.42));
+          // Subtle sunset sea-air haze keeping palm silhouettes crisp and natural
+          float low_mist = (1.0 - smoothstep(0.42, 0.62, uv.y)) * 0.08;
+          vec3 col = mix(tex, u_haze_color, clamp(0.06 + low_mist, 0.0, 0.20));
 
-          // Soft diffused apricot glow on the right sunset shoulder
-          vec2 sun_pos = vec2(0.84, 0.46);
-          vec2 d_sun = (uv - sun_pos) * vec2(1.65, 1.0);
-          float soft_glow = exp(-length(d_sun) * 2.5) * 0.12;
-          col = mix(col, vec3(1.0, 0.84, 0.64), soft_glow);
-
-          float edge_x = smoothstep(0.0, 0.06, v_uv.x) * (1.0 - smoothstep(0.88, 1.0, v_uv.x));
-          // Crop cleanly right at the island shoreline (v_uv.y ~ 0.37) so beaches meet the 3D ocean seamlessly
-          float edge_bot = smoothstep(0.355, 0.39, v_uv.y);
-          float edge_top = 1.0 - smoothstep(0.74, 0.97, v_uv.y);
+          // Pure-sky edge feathering ONLY — island sits strictly inside [0.179, 0.815]!
+          float edge_x = smoothstep(0.0, 0.14, v_uv.x) * (1.0 - smoothstep(0.86, 1.0, v_uv.x));
+          // Crop cleanly right at the island waterline (v_uv.y = 0.4167)
+          float edge_bot = smoothstep(0.408, 0.426, v_uv.y);
+          // Keep island summit (~0.566) 100% solid and melt pure sky smoothly above
+          float edge_top = 1.0 - smoothstep(0.62, 0.86, v_uv.y);
           float alpha = edge_x * edge_bot * edge_top;
 
           if (alpha < 0.005) discard;
@@ -237,7 +234,7 @@ export class CoastalEnvironment {
       `,
     });
     const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 14, 0);
+    farMesh.position.set(0, 25.83, 0);
     farMesh.frustumCulled = false;
     farMesh.renderOrder = -3;
     this._horizonGroup.add(farMesh);
