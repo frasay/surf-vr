@@ -538,9 +538,8 @@ if (feedbackForm) {
 checkWebXR();
 loadBreakWorld(settings.selectedBreakId);
 
-// --- Fixed-Timestep Physics Loop (72Hz) ---
-const FIXED_DT = 1.0 / 72.0;
-let accumulator = 0.0;
+// --- Frame-Locked Uniform Sub-Stepping (eliminates 72Hz-vs-90Hz/120Hz VR horizon micro-shake!) ---
+const MAX_SUBSTEP = 1.0 / 72.0;
 let prevTimeMs = performance.now();
 
 renderer.setAnimationLoop((nowMs) => {
@@ -548,14 +547,13 @@ renderer.setAnimationLoop((nowMs) => {
   prevTimeMs = nowMs;
 
   if (frameDt > 0.0 && waveField && coastalEnv && oceanMesh) {
-    accumulator += frameDt;
-    let steps = 0;
-    while (accumulator >= FIXED_DT && steps < 4) {
-      waveField.step(FIXED_DT);
-      supBoard.step(FIXED_DT);
-      xrRig.step(FIXED_DT);
-      accumulator -= FIXED_DT;
-      steps++;
+    // Advance physics by exact frameDt every display refresh (1 step at 72/90/120Hz, 2 even half-steps at 60Hz)
+    const subSteps = Math.max(1, Math.min(4, Math.ceil(frameDt / MAX_SUBSTEP)));
+    const subDt = frameDt / subSteps;
+    for (let s = 0; s < subSteps; s++) {
+      waveField.step(subDt);
+      supBoard.step(subDt);
+      xrRig.step(subDt);
     }
 
     inkSharedUniforms.u_time.value = waveField.simTime;

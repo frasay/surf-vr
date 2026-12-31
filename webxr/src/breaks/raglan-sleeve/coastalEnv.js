@@ -112,11 +112,11 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Misty silver-gold late-afternoon Waikato / Tasman coastal sky matched to raglan-matte.jpg
-          vec3 sky_zenith = vec3(0.56, 0.64, 0.69);
-          vec3 sky_mid = vec3(0.78, 0.78, 0.76);
-          vec3 sky_horiz = vec3(0.88, 0.82, 0.74);
-          vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.30, up));
+          // Misty silver-gold late-afternoon Waikato / Tasman coastal sky matched to decoded raglan-matte.jpg
+          vec3 sky_zenith = vec3(0.46, 0.54, 0.62);
+          vec3 sky_mid = vec3(0.61, 0.61, 0.62);
+          vec3 sky_horiz = vec3(0.63, 0.60, 0.57);
+          vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
           // Subtle high-altitude golden-hour Santa Ana wisps
@@ -180,14 +180,14 @@ export class CoastalEnvironment {
       this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
       this._sfMatteTex.magFilter = THREE.LinearFilter;
       this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 4;
+      this._sfMatteTex.anisotropy = 8;
     }
 
-    // --- LAYER 1 (Infinity-locked, r = 435m): Big, unstretched Manu Bay headland & towering Mt. Karioi ---
-    // Narrowing the painted arc to ~97 deg & height 305m cuts horizontal stretch from 7.1x to 1.36x so the headland feels big & close!
-    const thetaLength = Math.PI * 0.54;
-    const thetaStart = -Math.PI * 0.46;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 305, 72, 1, true, thetaStart, thetaLength);
+    // --- LAYER 1 (Infinity-locked, r = 435m): Self-contained eye-level Manu Bay headland & Mt. Karioi ---
+    // 90 deg arc x 310m height -> 1.24x near-1:1 proportions; open Tasman Sea on BOTH left & right edges!
+    const thetaLength = Math.PI * 0.50;
+    const thetaStart = -Math.PI * 0.44;
+    const farGeo = new THREE.CylinderGeometry(435, 435, 310, 72, 1, true, thetaStart, thetaLength);
     const farMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: true,
@@ -195,7 +195,7 @@ export class CoastalEnvironment {
       uniforms: {
         u_map: { value: this._sfMatteTex },
         u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xdfd0be) },
+        u_haze_color: { value: new THREE.Color(0xc9c3bd) },
       },
       vertexShader: /* glsl */ `
         varying vec2 v_uv;
@@ -215,16 +215,16 @@ export class CoastalEnvironment {
           vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
           vec3 tex = texture2D(u_map, uv).rgb;
 
-          // Subtle Tasman sea-mist preserving lush green native bush, dark volcanic boulders & towering Mt. Karioi
-          float low_mist = (1.0 - smoothstep(0.38, 0.62, uv.y)) * 0.10;
-          vec3 col = mix(tex, u_haze_color, clamp(0.10 + low_mist, 0.0, 0.26));
+          // Subtle Tasman sea-mist preserving lush green native bush, dark volcanic boulders & Mt. Karioi
+          float low_mist = (1.0 - smoothstep(0.50, 0.72, uv.y)) * 0.08;
+          vec3 col = mix(tex, u_haze_color, clamp(0.08 + low_mist, 0.0, 0.22));
 
-          // Softly feather right edge behind shoulder and left open-Tasman sky edge into the 360 sky dome
-          float edge_x = smoothstep(0.0, 0.08, v_uv.x) * (1.0 - smoothstep(0.76, 0.98, v_uv.x));
-          // Crop cleanly right at the Raglan ocean waterline (v_uv.y ~ 0.377)
-          float edge_bot = smoothstep(0.366, 0.392, v_uv.y);
-          // Preserve full summit of Mt. Karioi (~0.877) and feather misty sky cleanly above
-          float edge_top = 1.0 - smoothstep(0.89, 0.99, v_uv.y);
+          // Pure-sky edge feathering ONLY — zero land touches the outer 7.5% margins!
+          float edge_x = smoothstep(0.0, 0.075, v_uv.x) * (1.0 - smoothstep(0.925, 1.0, v_uv.x));
+          // Crop cleanly right at the razor-straight eye-level waterline (v_uv.y = 0.503)
+          float edge_bot = smoothstep(0.495, 0.513, v_uv.y);
+          // Keep Mt. Karioi summit (~0.753) 100% solid and feather pure misty sky cleanly above
+          float edge_top = 1.0 - smoothstep(0.79, 0.96, v_uv.y);
           float alpha = edge_x * edge_bot * edge_top;
 
           if (alpha < 0.005) discard;
@@ -233,7 +233,7 @@ export class CoastalEnvironment {
       `,
     });
     const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 37.52, 0);
+    farMesh.position.set(0, -0.82, 0);
     farMesh.frustumCulled = false;
     farMesh.renderOrder = -3;
     this._horizonGroup.add(farMesh);

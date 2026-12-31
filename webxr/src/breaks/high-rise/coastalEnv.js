@@ -112,11 +112,11 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Sun-drenched golden-hour Rio sky matched to rio-matte.jpg (warm sandy-gold horizon -> soft coastal azure zenith)
-          vec3 sky_zenith = vec3(0.32, 0.52, 0.68);
-          vec3 sky_mid = vec3(0.58, 0.68, 0.74);
-          vec3 sky_horiz = vec3(0.76, 0.71, 0.66);
-          vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.30, up));
+          // Sun-drenched golden-hour Rio sky matched to decoded rio-matte.jpg (seamless pure-sky blend!)
+          vec3 sky_zenith = vec3(0.28, 0.48, 0.66);
+          vec3 sky_mid = vec3(0.56, 0.61, 0.65);
+          vec3 sky_horiz = vec3(0.64, 0.60, 0.56);
+          vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
           // Wind-streaked afternoon cirrus clouds drifting high overhead
@@ -180,14 +180,14 @@ export class CoastalEnvironment {
       this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
       this._sfMatteTex.magFilter = THREE.LinearFilter;
       this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 4;
+      this._sfMatteTex.anisotropy = 8;
     }
 
-    // --- LAYER 1 (Infinity-locked, r = 435m): True-proportion unstretched Ipanema high-rises & Morro Dois Irmaos ---
-    // Narrowing the painted arc to ~94 deg & height 295m cuts horizontal stretch from 7.1x to 1.35x so towers stay tall!
-    const thetaLength = Math.PI * 0.52;
+    // --- LAYER 1 (Infinity-locked, r = 435m): Self-contained eye-level Rio peninsula (open sea on BOTH sides!) ---
+    // 90 deg arc x 310m height -> 1.24x near-1:1 35mm proportions; zero buildings/land touch left or right edges!
+    const thetaLength = Math.PI * 0.50;
     const thetaStart = -Math.PI * 0.44;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 295, 72, 1, true, thetaStart, thetaLength);
+    const farGeo = new THREE.CylinderGeometry(435, 435, 310, 72, 1, true, thetaStart, thetaLength);
     const farMat = new THREE.ShaderMaterial({
       side: THREE.BackSide,
       transparent: true,
@@ -195,7 +195,7 @@ export class CoastalEnvironment {
       uniforms: {
         u_map: { value: this._sfMatteTex },
         u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xc4b8ab) },
+        u_haze_color: { value: new THREE.Color(0xcbc2b9) },
       },
       vertexShader: /* glsl */ `
         varying vec2 v_uv;
@@ -215,16 +215,16 @@ export class CoastalEnvironment {
           vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
           vec3 tex = texture2D(u_map, uv).rgb;
 
-          // Subtle Rio coastal aerial haze preserving crisp sunlit high-rise towers & Dois Irmaos granite peaks
-          float low_mist = (1.0 - smoothstep(0.41, 0.64, uv.y)) * 0.11;
-          vec3 col = mix(tex, u_haze_color, clamp(0.11 + low_mist, 0.0, 0.28));
+          // Subtle Rio golden-hour aerial haze keeping tall white towers crisp without harsh sub-pixel shimmer
+          float low_mist = (1.0 - smoothstep(0.50, 0.72, uv.y)) * 0.08;
+          vec3 col = mix(tex, u_haze_color, clamp(0.08 + low_mist, 0.0, 0.22));
 
-          // Softly feather right edge behind shoulder and left open-sky edge seamlessly into the 360 sky dome
-          float edge_x = smoothstep(0.0, 0.08, v_uv.x) * (1.0 - smoothstep(0.76, 0.98, v_uv.x));
-          // Crop cleanly right at the Rio ocean waterline (v_uv.y ~ 0.409)
-          float edge_bot = smoothstep(0.398, 0.422, v_uv.y);
-          // Preserve full height of Morro Dois Irmaos (~0.822) and feather sky cleanly above
-          float edge_top = 1.0 - smoothstep(0.84, 0.98, v_uv.y);
+          // Pure-sky edge feathering ONLY — zero land or buildings sit in the outer 8% margins!
+          float edge_x = smoothstep(0.0, 0.085, v_uv.x) * (1.0 - smoothstep(0.915, 1.0, v_uv.x));
+          // Crop cleanly right at the razor-straight eye-level waterline (v_uv.y = 0.500)
+          float edge_bot = smoothstep(0.492, 0.510, v_uv.y);
+          // Keep Morro Dois Irmaos summit (~0.771) 100% solid and feather pure sky cleanly above
+          float edge_top = 1.0 - smoothstep(0.80, 0.96, v_uv.y);
           float alpha = edge_x * edge_bot * edge_top;
 
           if (alpha < 0.005) discard;
@@ -233,7 +233,7 @@ export class CoastalEnvironment {
       `,
     });
     const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 26.85, 0);
+    farMesh.position.set(0, 0.0, 0);
     farMesh.frustumCulled = false;
     farMesh.renderOrder = -3;
     this._horizonGroup.add(farMesh);
