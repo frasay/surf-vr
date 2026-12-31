@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createInkMaterial, inkSharedUniforms } from '../../inkMaterial.js';
+import { buildHorizonPanels, FORWARD_RIGHT_ARC, FORWARD_LEFT_ARC } from '../../horizonPanels.js';
 
 /**
  * Helper: Builds a sculpted, tapered aerodynamic wing panel BufferGeometry (no boxy rectangles!)
@@ -112,10 +113,10 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Storm-cleared Catlins Southland 46°S sky (silver-gold sunbeam horizon -> slate-blue storm mid -> deep Southern zenith)
-          vec3 sky_zenith = vec3(0.14, 0.24, 0.34);
-          vec3 sky_mid = vec3(0.42, 0.48, 0.54);
-          vec3 sky_horiz = vec3(0.84, 0.78, 0.68);
+          // Storm-cleared Catlins Southland 46°S sky matched to linear-decoded catlins-matte panoramas
+          vec3 sky_zenith = vec3(0.24, 0.32, 0.42);
+          vec3 sky_mid = vec3(0.45, 0.50, 0.54);
+          vec3 sky_horiz = vec3(0.50, 0.50, 0.48);
           vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
@@ -124,13 +125,13 @@ export class CoastalEnvironment {
           float c1 = vnoise(cloud_uv);
           float c2 = vnoise(cloud_uv * 2.4 + vec2(4.1, 1.7));
           float c_val = c1 * 0.65 + c2 * 0.35;
-          float cloud_body = smoothstep(0.52, 0.82, c_val) * smoothstep(0.07, 0.26, d.y);
-          col = mix(col, vec3(0.88, 0.84, 0.76), cloud_body * 0.34);
+          float cloud_body = smoothstep(0.54, 0.84, c_val) * smoothstep(0.12, 0.30, d.y);
+          col = mix(col, vec3(0.76, 0.74, 0.70), cloud_body * 0.28);
 
           // Silver-gold storm-break sunbeam glow ahead-left over the open Southern Ocean
           float sun_dot = max(dot(d, normalize(u_sun_dir)), 0.0);
-          float sun_glow = pow(sun_dot, 4.2) * 0.42;
-          col = mix(col, vec3(1.0, 0.94, 0.80), clamp(sun_glow, 0.0, 0.55));
+          float sun_glow = pow(sun_dot, 4.4) * 0.26;
+          col = mix(col, vec3(0.86, 0.80, 0.68), clamp(sun_glow, 0.0, 0.40));
 
           gl_FragColor = vec4(clamp(col, 0.04, 1.0), 1.0);
         }
@@ -171,69 +172,36 @@ export class CoastalEnvironment {
   }
 
   _buildLayeredMatteHorizon() {
-    if (!this._sfMatteTex && typeof document !== 'undefined') {
-      const loader = new THREE.TextureLoader();
-      this._sfMatteTex = loader.load('./catlins-matte.jpg');
-      this._sfMatteTex.colorSpace = THREE.SRGBColorSpace;
-      this._sfMatteTex.wrapS = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.wrapT = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
-      this._sfMatteTex.magFilter = THREE.LinearFilter;
-      this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 4;
-    }
-
-    // --- LAYER 1 (Infinity-locked, r = 435m): Open Southern Ocean left, Catlins basalt cliffs, sea stacks & sunbeams right ---
-    const thetaLength = Math.PI * 1.06;
-    const thetaStart = -thetaLength * 0.5;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 118, 72, 1, true, thetaStart, thetaLength);
-    const farMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        u_map: { value: this._sfMatteTex },
-        u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xd2c8b8) },
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 v_uv;
-        void main() {
-          v_uv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        precision highp float;
-        uniform sampler2D u_map;
-        uniform float u_time;
-        uniform vec3 u_haze_color;
-        varying vec2 v_uv;
-
-        void main() {
-          vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
-          vec3 tex = texture2D(u_map, uv).rgb;
-
-          // Subtle Southern Ocean sea-spray haze preserving the Catlins cliffs, sea stacks & storm-break sunbeams
-          float low_mist = (1.0 - smoothstep(0.40, 0.65, uv.y)) * 0.13;
-          vec3 col = mix(tex, u_haze_color, clamp(0.11 + low_mist, 0.0, 0.30));
-
-          float edge_x = smoothstep(0.0, 0.06, v_uv.x) * (1.0 - smoothstep(0.88, 1.0, v_uv.x));
-          // Crop cleanly right at the Catlins waterline (v_uv.y ~ 0.415)
-          float edge_bot = smoothstep(0.402, 0.434, v_uv.y);
-          float edge_top = 1.0 - smoothstep(0.78, 0.98, v_uv.y);
-          float alpha = edge_x * edge_bot * edge_top;
-
-          if (alpha < 0.005) discard;
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
+    this._texCache = this._texCache || {};
+    // --- LAYER 1 (Infinity-locked, r = 435m): 2-panel forward Catlins / Southland coastline (-82.8° to +82.8°) ---
+    // Panel 1 (front-right): Nugget Point-style basalt cliffs, white lighthouse & sea stacks | Panel 2 (front-left): Southland coastal headland
+    buildHorizonPanels({
+      horizonGroup: this._horizonGroup,
+      texCache: this._texCache,
+      panels: [
+        {
+          url: './catlins-matte.jpg',
+          ...FORWARD_RIGHT_ARC,
+          waterlineUv: 0.4021,
+          hazeColor: 0xbcb9b4,
+          hazeBase: 0.06,
+          mistAmp: 0.08,
+          edgeX: 0.10,
+          edgeTop: [0.64, 0.84],
+        },
+        {
+          url: './catlins-matte-2.jpg',
+          ...FORWARD_LEFT_ARC,
+          waterlineUv: 0.4286,
+          hazeColor: 0xbcb9b4,
+          gain: [0.90, 0.96, 1.06],
+          hazeBase: 0.07,
+          mistAmp: 0.08,
+          edgeX: 0.13,
+          edgeTop: [0.64, 0.84],
+        },
+      ],
     });
-    const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 10.0, 0);
-    farMesh.frustumCulled = false;
-    farMesh.renderOrder = -3;
-    this._horizonGroup.add(farMesh);
 
     // --- LAYER 2 (Mid-Far Parallax Offshore Nor'wester Mist, r = 345m) ---
     const midGeo = new THREE.CylinderGeometry(345, 345, 76, 56, 1, true, -Math.PI * 0.56, Math.PI * 1.12);
