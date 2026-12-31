@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createInkMaterial, inkSharedUniforms } from '../../inkMaterial.js';
+import { buildHorizonPanels, FORWARD_RIGHT_ARC, FORWARD_LEFT_ARC } from '../../horizonPanels.js';
 
 /**
  * Helper: Builds a sculpted, tapered aerodynamic wing panel BufferGeometry (no boxy rectangles!)
@@ -112,10 +113,10 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Crisp high-noon South Pacific sky (pale aqua-white horizon -> vibrant tropical cerulean zenith)
-          vec3 sky_zenith = vec3(0.08, 0.38, 0.72);
-          vec3 sky_mid = vec3(0.46, 0.74, 0.88);
-          vec3 sky_horiz = vec3(0.84, 0.94, 0.96);
+          // Crisp high-noon South Pacific sky matched to linear-decoded atoll-matte panoramas
+          vec3 sky_zenith = vec3(0.06, 0.25, 0.52);
+          vec3 sky_mid = vec3(0.18, 0.37, 0.59);
+          vec3 sky_horiz = vec3(0.44, 0.54, 0.63);
           vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
@@ -124,13 +125,13 @@ export class CoastalEnvironment {
           float c1 = vnoise(cloud_uv);
           float c2 = vnoise(cloud_uv * 2.4 + vec2(4.1, 1.7));
           float c_val = c1 * 0.65 + c2 * 0.35;
-          float cloud_body = smoothstep(0.56, 0.80, c_val) * smoothstep(0.08, 0.26, d.y);
-          col = mix(col, vec3(0.99, 1.00, 1.00), cloud_body * 0.44);
+          float cloud_body = smoothstep(0.56, 0.82, c_val) * smoothstep(0.12, 0.30, d.y);
+          col = mix(col, vec3(0.92, 0.96, 0.98), cloud_body * 0.34);
 
           // Soft overhead midday sky brilliance (no harsh sun disc)
           float sun_dot = max(dot(d, normalize(u_sun_dir)), 0.0);
-          float sun_glow = pow(sun_dot, 5.5) * 0.22;
-          col = mix(col, vec3(1.0, 0.99, 0.94), clamp(sun_glow, 0.0, 0.42));
+          float sun_glow = pow(sun_dot, 5.5) * 0.18;
+          col = mix(col, vec3(0.96, 0.97, 0.94), clamp(sun_glow, 0.0, 0.34));
 
           gl_FragColor = vec4(clamp(col, 0.04, 1.0), 1.0);
         }
@@ -171,69 +172,36 @@ export class CoastalEnvironment {
   }
 
   _buildLayeredMatteHorizon() {
-    if (!this._sfMatteTex && typeof document !== 'undefined') {
-      const loader = new THREE.TextureLoader();
-      this._sfMatteTex = loader.load('./atoll-matte.jpg');
-      this._sfMatteTex.colorSpace = THREE.SRGBColorSpace;
-      this._sfMatteTex.wrapS = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.wrapT = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
-      this._sfMatteTex.magFilter = THREE.LinearFilter;
-      this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 4;
-    }
-
-    // --- LAYER 1 (Infinity-locked, r = 435m): Open sapphire sea left, distant Fiji/Mentawai palm atolls right ---
-    const thetaLength = Math.PI * 1.06;
-    const thetaStart = -thetaLength * 0.5;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 114, 72, 1, true, thetaStart, thetaLength);
-    const farMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        u_map: { value: this._sfMatteTex },
-        u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xd2ecf2) },
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 v_uv;
-        void main() {
-          v_uv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        precision highp float;
-        uniform sampler2D u_map;
-        uniform float u_time;
-        uniform vec3 u_haze_color;
-        varying vec2 v_uv;
-
-        void main() {
-          vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
-          vec3 tex = texture2D(u_map, uv).rgb;
-
-          // Bright midday tropical sea-salt haze keeping the distant palm atolls crisp yet miles across the pass
-          float low_mist = (1.0 - smoothstep(0.32, 0.58, uv.y)) * 0.12;
-          vec3 col = mix(tex, u_haze_color, clamp(0.14 + low_mist, 0.0, 0.36));
-
-          float edge_x = smoothstep(0.0, 0.06, v_uv.x) * (1.0 - smoothstep(0.88, 1.0, v_uv.x));
-          // Crop cleanly right at the lagoon waterline (v_uv.y ~ 0.33)
-          float edge_bot = smoothstep(0.315, 0.348, v_uv.y);
-          float edge_top = 1.0 - smoothstep(0.74, 0.97, v_uv.y);
-          float alpha = edge_x * edge_bot * edge_top;
-
-          if (alpha < 0.005) discard;
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
+    this._texCache = this._texCache || {};
+    // --- LAYER 1 (Infinity-locked, r = 435m): 2-panel forward South Pacific coral archipelago (-82.8° to +82.8°) ---
+    // Left-hander peel: lush coral motu ahead-left | distant outer palm sandbar islet ahead-right
+    buildHorizonPanels({
+      horizonGroup: this._horizonGroup,
+      texCache: this._texCache,
+      panels: [
+        {
+          url: './atoll-matte.jpg',
+          ...FORWARD_LEFT_ARC,
+          waterlineUv: 0.5000,
+          hazeColor: 0x9ec7d6,
+          hazeBase: 0.06,
+          mistAmp: 0.08,
+          edgeX: 0.12,
+          edgeTop: [0.66, 0.84],
+        },
+        {
+          url: './atoll-matte-2.jpg',
+          ...FORWARD_RIGHT_ARC,
+          waterlineUv: 0.5000,
+          hazeColor: 0x9ec7d6,
+          gain: [0.99, 1.05, 0.99],
+          hazeBase: 0.06,
+          mistAmp: 0.08,
+          edgeX: 0.14,
+          edgeTop: [0.61, 0.80],
+        },
+      ],
     });
-    const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 19, 0);
-    farMesh.frustumCulled = false;
-    farMesh.renderOrder = -3;
-    this._horizonGroup.add(farMesh);
 
     // --- LAYER 2 (Mid-Far Parallax Sea-Salt Mist, r = 345m): Bright midday reef spray mist ---
     const midGeo = new THREE.CylinderGeometry(345, 345, 76, 56, 1, true, -Math.PI * 0.56, Math.PI * 1.12);

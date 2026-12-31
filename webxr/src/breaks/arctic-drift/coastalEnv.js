@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createInkMaterial, inkSharedUniforms } from '../../inkMaterial.js';
+import { buildHorizonPanels } from '../../horizonPanels.js';
 
 /**
  * Helper: Builds a sculpted, tapered aerodynamic wing panel BufferGeometry (no boxy rectangles!)
@@ -112,10 +113,10 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // Blue-hour Lofoten Arctic twilight sky matched to linear-decoded lofoten-matte.jpg
-          vec3 sky_zenith = vec3(0.025, 0.065, 0.115);
-          vec3 sky_mid = vec3(0.105, 0.205, 0.270);
-          vec3 sky_horiz = vec3(0.225, 0.240, 0.245);
+          // Blue-hour Lofoten Arctic twilight sky matched to linear-decoded self-contained lofoten-matte.jpg
+          vec3 sky_zenith = vec3(0.022, 0.062, 0.130);
+          vec3 sky_mid = vec3(0.064, 0.150, 0.258);
+          vec3 sky_horiz = vec3(0.068, 0.132, 0.194);
           vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
@@ -124,30 +125,30 @@ export class CoastalEnvironment {
           float c1 = vnoise(cloud_uv);
           float c2 = vnoise(cloud_uv * 2.4 + vec2(4.1, 1.7));
           float c_val = c1 * 0.65 + c2 * 0.35;
-          float cloud_body = smoothstep(0.60, 0.86, c_val) * smoothstep(0.08, 0.28, d.y);
-          col = mix(col, vec3(0.26, 0.36, 0.44), cloud_body * 0.22);
+          float cloud_body = smoothstep(0.60, 0.86, c_val) * smoothstep(0.10, 0.30, d.y);
+          col = mix(col, vec3(0.16, 0.25, 0.36), cloud_body * 0.20);
 
           // Soft sub-arctic twilight glow on the open left horizon (no harsh disc)
           float sun_dot = max(dot(d, normalize(u_sun_dir)), 0.0);
-          float sun_glow = pow(sun_dot, 4.8) * 0.22;
-          col = mix(col, vec3(0.54, 0.62, 0.64), clamp(sun_glow, 0.0, 0.34));
+          float sun_glow = pow(sun_dot, 4.8) * 0.18;
+          col = mix(col, vec3(0.32, 0.44, 0.54), clamp(sun_glow, 0.0, 0.28));
 
           // --- LIVE 360-DEGREE PROCEDURAL AURORA BOREALIS (dances across the polar sky above ocean & peaks) ---
-          if (d.y > 0.08) {
+          if (d.y > 0.10) {
             // Project view ray onto high-altitude aurora dome shell for true 3D VR sky perspective
             vec2 ap = d.xz / (d.y + 0.24);
             float t_slow = u_time * 0.065;
 
-            // Curtain 1: sweeping primary emerald-to-cyan arc right across the forward polar sky (18-38 deg elevation)
+            // Curtain 1: sweeping primary emerald-to-cyan arc right across the forward polar sky above Lofoten peaks
             float warp1 = (vnoise(vec2(ap.x * 0.45 + t_slow * 0.75, ap.y * 0.35 - t_slow * 0.35)) - 0.5) * 1.15
                         + sin(ap.x * 0.72 + t_slow * 1.10) * 0.38;
-            float dist1 = abs(ap.y - 1.55 - warp1);
+            float dist1 = abs(ap.y - 1.40 - warp1);
             float band1 = exp(-dist1 * dist1 * 2.8);
 
             // Curtain 2: secondary shimmering ribbon curving higher overhead (45-65 deg elevation)
             float warp2 = (vnoise(vec2(ap.x * 0.58 - t_slow * 0.55, ap.y * 0.42 + t_slow * 0.45 + 7.3)) - 0.5) * 1.25
                         + cos(ap.x * 0.55 - t_slow * 0.85) * 0.42;
-            float dist2 = abs(ap.y - 0.60 - warp2);
+            float dist2 = abs(ap.y - 0.55 - warp2);
             float band2 = exp(-dist2 * dist2 * 3.4) * 0.78;
 
             // Continuous branch-cut-free vertical magnetic-field plasma ray striations rippling along curtains
@@ -159,7 +160,7 @@ export class CoastalEnvironment {
             float shimmer = 0.78 + 0.22 * sin(ap.x * 1.15 + u_time * 0.32);
 
             // Vertical altitude envelope: crisp emerald lower border above peaks fading into ethereal upper violet
-            float alt_low = smoothstep(0.11, 0.24, d.y);
+            float alt_low = smoothstep(0.14, 0.27, d.y);
             float alt_high = 1.0 - smoothstep(0.58, 0.92, d.y);
             float aurora_mask = (band1 + band2) * rays * shimmer * alt_low * alt_high;
 
@@ -167,10 +168,10 @@ export class CoastalEnvironment {
             vec3 col_emerald = vec3(0.14, 0.94, 0.54);
             vec3 col_teal = vec3(0.10, 0.76, 0.78);
             vec3 col_violet = vec3(0.48, 0.24, 0.78);
-            vec3 aur_col = mix(col_emerald, col_teal, smoothstep(0.20, 0.42, d.y));
-            aur_col = mix(aur_col, col_violet, smoothstep(0.40, 0.70, d.y));
+            vec3 aur_col = mix(col_emerald, col_teal, smoothstep(0.22, 0.44, d.y));
+            aur_col = mix(aur_col, col_violet, smoothstep(0.42, 0.72, d.y));
 
-            col += aur_col * aurora_mask * 0.56;
+            col += aur_col * aurora_mask * 0.58;
           }
 
           gl_FragColor = vec4(clamp(col, 0.02, 1.0), 1.0);
@@ -212,70 +213,25 @@ export class CoastalEnvironment {
   }
 
   _buildLayeredMatteHorizon() {
-    if (!this._sfMatteTex && typeof document !== 'undefined') {
-      const loader = new THREE.TextureLoader();
-      this._sfMatteTex = loader.load('./lofoten-matte.jpg');
-      this._sfMatteTex.colorSpace = THREE.SRGBColorSpace;
-      this._sfMatteTex.wrapS = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.wrapT = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
-      this._sfMatteTex.magFilter = THREE.LinearFilter;
-      this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 8;
-    }
-
-    // --- LAYER 1 (Infinity-locked, r = 435m): Snow-dusted Lofoten granite peaks below the live 360-deg shader Aurora ---
-    const thetaLength = Math.PI * 1.06;
-    const thetaStart = -thetaLength * 0.5;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 118, 72, 1, true, thetaStart, thetaLength);
-    const farMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        u_map: { value: this._sfMatteTex },
-        u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0x3a4d5c) },
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 v_uv;
-        void main() {
-          v_uv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        precision highp float;
-        uniform sampler2D u_map;
-        uniform float u_time;
-        uniform vec3 u_haze_color;
-        varying vec2 v_uv;
-
-        void main() {
-          vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
-          vec3 tex = texture2D(u_map, uv).rgb;
-
-          // Subtle Arctic sea-air haze preserving the crisp snow-dusted granite peaks & warm cabin lights
-          float low_mist = (1.0 - smoothstep(0.37, 0.62, uv.y)) * 0.11;
-          vec3 col = mix(tex, u_haze_color, clamp(0.08 + low_mist, 0.0, 0.24));
-
-          float edge_x = smoothstep(0.0, 0.08, v_uv.x) * (1.0 - smoothstep(0.88, 1.0, v_uv.x));
-          // Crop cleanly right at the Lofoten fjord waterline (v_uv.y ~ 0.382)
-          float edge_bot = smoothstep(0.370, 0.402, v_uv.y);
-          // Fade out cleanly above the snow peaks (~0.69) so the live 360-deg sky-dome Aurora shines vividly above!
-          float edge_top = 1.0 - smoothstep(0.70, 0.86, v_uv.y);
-          float alpha = edge_x * edge_bot * edge_top;
-
-          if (alpha < 0.005) discard;
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
+    this._texCache = this._texCache || {};
+    // --- LAYER 1 (Infinity-locked, r = 435m): Self-contained Lofoten granite island below the live 360° Aurora ---
+    buildHorizonPanels({
+      horizonGroup: this._horizonGroup,
+      texCache: this._texCache,
+      panels: [
+        {
+          url: './lofoten-matte.jpg',
+          thetaStart: -Math.PI * 0.42,
+          thetaLength: Math.PI * 0.48,
+          waterlineUv: 0.4167,
+          hazeColor: 0x2d4459,
+          hazeBase: 0.05,
+          mistAmp: 0.07,
+          edgeX: 0.11,
+          edgeTop: [0.76, 0.89],
+        },
+      ],
     });
-    const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 13.9, 0);
-    farMesh.frustumCulled = false;
-    farMesh.renderOrder = -3;
-    this._horizonGroup.add(farMesh);
 
     // --- LAYER 2 (Mid-Far Parallax Arctic Sea Mist, r = 345m): Soft frost-slate coastal air ---
     const midGeo = new THREE.CylinderGeometry(345, 345, 76, 56, 1, true, -Math.PI * 0.56, Math.PI * 1.12);

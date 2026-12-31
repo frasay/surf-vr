@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createInkMaterial, inkSharedUniforms } from '../../inkMaterial.js';
+import { buildHorizonPanels, FORWARD_RIGHT_ARC, FORWARD_LEFT_ARC } from '../../horizonPanels.js';
 
 /**
  * Helper: Builds a sculpted, tapered aerodynamic wing panel BufferGeometry (no boxy rectangles!)
@@ -171,72 +172,36 @@ export class CoastalEnvironment {
   }
 
   _buildLayeredMatteHorizon() {
-    if (!this._sfMatteTex && typeof document !== 'undefined') {
-      const loader = new THREE.TextureLoader();
-      this._sfMatteTex = loader.load('./raglan-matte.jpg');
-      this._sfMatteTex.colorSpace = THREE.SRGBColorSpace;
-      this._sfMatteTex.wrapS = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.wrapT = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
-      this._sfMatteTex.magFilter = THREE.LinearFilter;
-      this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 8;
-    }
-
-    // --- LAYER 1 (Infinity-locked, r = 435m): Self-contained eye-level Manu Bay headland & Mt. Karioi ---
-    // 90 deg arc x 310m height -> 1.24x near-1:1 proportions; open Tasman Sea on BOTH left & right edges!
-    const thetaLength = Math.PI * 0.50;
-    const thetaStart = -Math.PI * 0.44;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 310, 72, 1, true, thetaStart, thetaLength);
-    const farMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        u_map: { value: this._sfMatteTex },
-        u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xc9c3bd) },
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 v_uv;
-        void main() {
-          v_uv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        precision highp float;
-        uniform sampler2D u_map;
-        uniform float u_time;
-        uniform vec3 u_haze_color;
-        varying vec2 v_uv;
-
-        void main() {
-          vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
-          vec3 tex = texture2D(u_map, uv).rgb;
-
-          // Subtle Tasman sea-mist preserving lush green native bush, dark volcanic boulders & Mt. Karioi
-          float low_mist = (1.0 - smoothstep(0.50, 0.72, uv.y)) * 0.08;
-          vec3 col = mix(tex, u_haze_color, clamp(0.08 + low_mist, 0.0, 0.22));
-
-          // Pure-sky edge feathering ONLY — zero land touches the outer 7.5% margins!
-          float edge_x = smoothstep(0.0, 0.075, v_uv.x) * (1.0 - smoothstep(0.925, 1.0, v_uv.x));
-          // Crop cleanly right at the razor-straight eye-level waterline (v_uv.y = 0.503)
-          float edge_bot = smoothstep(0.495, 0.513, v_uv.y);
-          // Keep Mt. Karioi summit (~0.753) 100% solid and feather pure misty sky cleanly above
-          float edge_top = 1.0 - smoothstep(0.79, 0.96, v_uv.y);
-          float alpha = edge_x * edge_bot * edge_top;
-
-          if (alpha < 0.005) discard;
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
+    this._texCache = this._texCache || {};
+    // --- LAYER 1 (Infinity-locked, r = 435m): 2-panel forward Waikato/Tasman coastline (-82.8° to +82.8°) ---
+    // Left-hander peel: Manu Bay & Mt. Karioi ahead-left | Distant misty Tasman coastal headland ahead-right
+    buildHorizonPanels({
+      horizonGroup: this._horizonGroup,
+      texCache: this._texCache,
+      panels: [
+        {
+          url: './raglan-matte.jpg',
+          ...FORWARD_LEFT_ARC,
+          waterlineUv: 0.5000,
+          hazeColor: 0xc9c3bd,
+          hazeBase: 0.07,
+          mistAmp: 0.08,
+          edgeX: 0.075,
+          edgeTop: [0.80, 0.96],
+        },
+        {
+          url: './raglan-matte-2.jpg',
+          ...FORWARD_RIGHT_ARC,
+          waterlineUv: 0.5013,
+          hazeColor: 0xc9c3bd,
+          gain: [0.99, 1.01, 1.08],
+          hazeBase: 0.08,
+          mistAmp: 0.08,
+          edgeX: 0.15,
+          edgeTop: [0.69, 0.88],
+        },
+      ],
     });
-    const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, -0.82, 0);
-    farMesh.frustumCulled = false;
-    farMesh.renderOrder = -3;
-    this._horizonGroup.add(farMesh);
 
     // --- LAYER 2 (Mid-Far Parallax Santa Ana Haze, r = 345m): Warm honey-amber offshore coastal mist ---
     const midGeo = new THREE.CylinderGeometry(345, 345, 76, 56, 1, true, -Math.PI * 0.56, Math.PI * 1.12);

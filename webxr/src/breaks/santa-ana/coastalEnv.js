@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createInkMaterial, inkSharedUniforms } from '../../inkMaterial.js';
+import { buildHorizonPanels, FORWARD_RIGHT_ARC, FORWARD_LEFT_ARC } from '../../horizonPanels.js';
 
 /**
  * Helper: Builds a sculpted, tapered aerodynamic wing panel BufferGeometry (no boxy rectangles!)
@@ -112,10 +113,10 @@ export class CoastalEnvironment {
           vec3 d = normalize(v_dir);
           float up = clamp(d.y, 0.0, 1.0);
 
-          // 4:30 PM California golden-hour sky (honey-peach horizon -> dusty apricot-azure mid -> Pacific coastal blue zenith)
-          vec3 sky_zenith = vec3(0.20, 0.39, 0.62);
-          vec3 sky_mid = vec3(0.62, 0.70, 0.78);
-          vec3 sky_horiz = vec3(0.95, 0.79, 0.62);
+          // 4:30 PM California golden-hour sky matched to linear-decoded rincon-matte panoramas
+          vec3 sky_zenith = vec3(0.30, 0.39, 0.50);
+          vec3 sky_mid = vec3(0.58, 0.51, 0.45);
+          vec3 sky_horiz = vec3(0.69, 0.50, 0.36);
           vec3 col = mix(sky_horiz, sky_mid, smoothstep(0.0, 0.28, up));
           col = mix(col, sky_zenith, smoothstep(0.24, 0.86, up));
 
@@ -124,13 +125,13 @@ export class CoastalEnvironment {
           float c1 = vnoise(cloud_uv);
           float c2 = vnoise(cloud_uv * 2.4 + vec2(4.1, 1.7));
           float c_val = c1 * 0.65 + c2 * 0.35;
-          float cloud_body = smoothstep(0.58, 0.82, c_val) * smoothstep(0.07, 0.26, d.y);
-          col = mix(col, vec3(0.99, 0.90, 0.76), cloud_body * 0.34);
+          float cloud_body = smoothstep(0.58, 0.84, c_val) * smoothstep(0.12, 0.30, d.y);
+          col = mix(col, vec3(0.92, 0.80, 0.68), cloud_body * 0.26);
 
           // Low 4:30 PM western California sun glow over the Santa Barbara Channel (no harsh sun disc)
           float sun_dot = max(dot(d, normalize(u_sun_dir)), 0.0);
-          float sun_glow = pow(sun_dot, 4.2) * 0.42;
-          col = mix(col, vec3(1.0, 0.86, 0.62), clamp(sun_glow, 0.0, 0.58));
+          float sun_glow = pow(sun_dot, 4.4) * 0.28;
+          col = mix(col, vec3(0.96, 0.78, 0.54), clamp(sun_glow, 0.0, 0.44));
 
           gl_FragColor = vec4(clamp(col, 0.04, 1.0), 1.0);
         }
@@ -171,69 +172,36 @@ export class CoastalEnvironment {
   }
 
   _buildLayeredMatteHorizon() {
-    if (!this._sfMatteTex && typeof document !== 'undefined') {
-      const loader = new THREE.TextureLoader();
-      this._sfMatteTex = loader.load('./rincon-matte.jpg');
-      this._sfMatteTex.colorSpace = THREE.SRGBColorSpace;
-      this._sfMatteTex.wrapS = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.wrapT = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
-      this._sfMatteTex.magFilter = THREE.LinearFilter;
-      this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 4;
-    }
-
-    // --- LAYER 1 (Infinity-locked, r = 435m): Open Pacific & Channel Islands left, Rincon bluffs & Santa Ynez Mountains right ---
-    const thetaLength = Math.PI * 1.06;
-    const thetaStart = -thetaLength * 0.5;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 118, 72, 1, true, thetaStart, thetaLength);
-    const farMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        u_map: { value: this._sfMatteTex },
-        u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xedd2b0) },
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 v_uv;
-        void main() {
-          v_uv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        precision highp float;
-        uniform sampler2D u_map;
-        uniform float u_time;
-        uniform vec3 u_haze_color;
-        varying vec2 v_uv;
-
-        void main() {
-          vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
-          vec3 tex = texture2D(u_map, uv).rgb;
-
-          // Warm golden Santa Ana coastal haze preserving the crisp 35mm sandstone bluffs & Santa Ynez ridge
-          float low_mist = (1.0 - smoothstep(0.39, 0.64, uv.y)) * 0.13;
-          vec3 col = mix(tex, u_haze_color, clamp(0.14 + low_mist, 0.0, 0.35));
-
-          float edge_x = smoothstep(0.0, 0.06, v_uv.x) * (1.0 - smoothstep(0.88, 1.0, v_uv.x));
-          // Crop cleanly right at the Rincon waterline (v_uv.y ~ 0.405)
-          float edge_bot = smoothstep(0.39, 0.422, v_uv.y);
-          float edge_top = 1.0 - smoothstep(0.76, 0.97, v_uv.y);
-          float alpha = edge_x * edge_bot * edge_top;
-
-          if (alpha < 0.005) discard;
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
+    this._texCache = this._texCache || {};
+    // --- LAYER 1 (Infinity-locked, r = 435m): 2-panel forward California coast (-82.8° to +82.8°) ---
+    // Panel 1 (front-right): Sunlit Rincon sandstone bluffs | Panel 2 (front-left): Hazy Channel Island silhouette
+    buildHorizonPanels({
+      horizonGroup: this._horizonGroup,
+      texCache: this._texCache,
+      panels: [
+        {
+          url: './rincon-matte.jpg',
+          ...FORWARD_RIGHT_ARC,
+          waterlineUv: 0.5013,
+          hazeColor: 0xd9b392,
+          hazeBase: 0.06,
+          mistAmp: 0.08,
+          edgeX: 0.14,
+          edgeTop: [0.73, 0.90],
+        },
+        {
+          url: './rincon-matte-2.jpg',
+          ...FORWARD_LEFT_ARC,
+          waterlineUv: 0.5013,
+          hazeColor: 0xd9b392,
+          gain: [1.38, 1.38, 1.38],
+          hazeBase: 0.10,
+          mistAmp: 0.09,
+          edgeX: 0.12,
+          edgeTop: [0.60, 0.80],
+        },
+      ],
     });
-    const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 11.2, 0);
-    farMesh.frustumCulled = false;
-    farMesh.renderOrder = -3;
-    this._horizonGroup.add(farMesh);
 
     // --- LAYER 2 (Mid-Far Parallax Santa Ana Haze, r = 345m): Warm honey-amber offshore coastal mist ---
     const midGeo = new THREE.CylinderGeometry(345, 345, 76, 56, 1, true, -Math.PI * 0.56, Math.PI * 1.12);

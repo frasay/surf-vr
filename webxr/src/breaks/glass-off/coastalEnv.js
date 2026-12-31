@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { createInkMaterial, inkSharedUniforms } from '../../inkMaterial.js';
+import { buildHorizonPanels, FORWARD_RIGHT_ARC, FORWARD_LEFT_ARC } from '../../horizonPanels.js';
 
 /**
  * Helper: Builds a sculpted, tapered aerodynamic wing panel BufferGeometry (no boxy rectangles!)
@@ -172,72 +173,36 @@ export class CoastalEnvironment {
   }
 
   _buildLayeredMatteHorizon() {
-    if (!this._sfMatteTex && typeof document !== 'undefined') {
-      const loader = new THREE.TextureLoader();
-      this._sfMatteTex = loader.load('./reef-matte.jpg');
-      this._sfMatteTex.colorSpace = THREE.SRGBColorSpace;
-      this._sfMatteTex.wrapS = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.wrapT = THREE.ClampToEdgeWrapping;
-      this._sfMatteTex.minFilter = THREE.LinearMipmapLinearFilter;
-      this._sfMatteTex.magFilter = THREE.LinearFilter;
-      this._sfMatteTex.generateMipmaps = true;
-      this._sfMatteTex.anisotropy = 8;
-    }
-
-    // --- LAYER 1 (Infinity-locked, r = 435m): Self-contained tropical sunset island (open sea on BOTH sides!) ---
-    // 90 deg arc x 310m height -> 1.24x near-1:1 35mm proportions; zero land touches left or right edges!
-    const thetaLength = Math.PI * 0.50;
-    const thetaStart = -Math.PI * 0.44;
-    const farGeo = new THREE.CylinderGeometry(435, 435, 310, 72, 1, true, thetaStart, thetaLength);
-    const farMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      transparent: true,
-      depthWrite: false,
-      uniforms: {
-        u_map: { value: this._sfMatteTex },
-        u_time: inkSharedUniforms.u_time,
-        u_haze_color: { value: new THREE.Color(0xd29c76) },
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 v_uv;
-        void main() {
-          v_uv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        precision highp float;
-        uniform sampler2D u_map;
-        uniform float u_time;
-        uniform vec3 u_haze_color;
-        varying vec2 v_uv;
-
-        void main() {
-          vec2 uv = vec2(1.0 - v_uv.x, v_uv.y);
-          vec3 tex = texture2D(u_map, uv).rgb;
-
-          // Subtle sunset sea-air haze keeping palm silhouettes crisp and natural
-          float low_mist = (1.0 - smoothstep(0.42, 0.62, uv.y)) * 0.08;
-          vec3 col = mix(tex, u_haze_color, clamp(0.06 + low_mist, 0.0, 0.20));
-
-          // Pure-sky edge feathering ONLY — island sits strictly inside [0.179, 0.815]!
-          float edge_x = smoothstep(0.0, 0.14, v_uv.x) * (1.0 - smoothstep(0.86, 1.0, v_uv.x));
-          // Crop cleanly right at the island waterline (v_uv.y = 0.4167)
-          float edge_bot = smoothstep(0.408, 0.426, v_uv.y);
-          // Keep island summit (~0.566) 100% solid and melt pure sky smoothly above
-          float edge_top = 1.0 - smoothstep(0.62, 0.86, v_uv.y);
-          float alpha = edge_x * edge_bot * edge_top;
-
-          if (alpha < 0.005) discard;
-          gl_FragColor = vec4(col, alpha);
-        }
-      `,
+    this._texCache = this._texCache || {};
+    // --- LAYER 1 (Infinity-locked, r = 435m): 2-panel forward tropical sunset archipelago (-82.8° to +82.8°) ---
+    // Panel 1 (front-right): Sunset volcanic palm island | Panel 2 (front-left): Distant outer coral motu
+    buildHorizonPanels({
+      horizonGroup: this._horizonGroup,
+      texCache: this._texCache,
+      panels: [
+        {
+          url: './reef-matte.jpg',
+          ...FORWARD_RIGHT_ARC,
+          waterlineUv: 0.4167,
+          hazeColor: 0xd29c76,
+          hazeBase: 0.06,
+          mistAmp: 0.08,
+          edgeX: 0.12,
+          edgeTop: [0.62, 0.84],
+        },
+        {
+          url: './reef-matte-2.jpg',
+          ...FORWARD_LEFT_ARC,
+          waterlineUv: 0.5013,
+          hazeColor: 0xd29c76,
+          gain: [1.34, 1.36, 1.38],
+          hazeBase: 0.08,
+          mistAmp: 0.08,
+          edgeX: 0.14,
+          edgeTop: [0.62, 0.82],
+        },
+      ],
     });
-    const farMesh = new THREE.Mesh(farGeo, farMat);
-    farMesh.position.set(0, 25.83, 0);
-    farMesh.frustumCulled = false;
-    farMesh.renderOrder = -3;
-    this._horizonGroup.add(farMesh);
 
     // --- LAYER 2 (Mid-Far Parallax Sea-Salt Mist, r = 345m): Whisper-soft golden evening mist ---
     const midGeo = new THREE.CylinderGeometry(345, 345, 76, 56, 1, true, -Math.PI * 0.56, Math.PI * 1.12);
