@@ -285,7 +285,7 @@ export const BREAKS = [
     defaultBreakDirection: -1.0,
     defaultWavePresetIndex: 1,
     sceneBg: 0xc8c2b4,
-    trackUrl: null,
+    trackUrl: './raglan-sleeve.mp3',
     colors: {
       primary: '#1f5440',
       secondary: '#123832',
@@ -313,7 +313,7 @@ export const BREAKS = [
     defaultBreakDirection: -1.0,
     defaultWavePresetIndex: 1,
     sceneBg: 0xd4c3af,
-    trackUrl: null,
+    trackUrl: './high-rise.mp3',
     colors: {
       primary: '#167882',
       secondary: '#0d4c5c',
